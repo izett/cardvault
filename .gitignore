@@ -1,0 +1,11 @@
+.env
+*.env.local
+data/
+*.db
+*.sqlite
+node_modules/
+__pycache__/
+.venv/
+*.log
+*.bak*
+docs/*.tmp

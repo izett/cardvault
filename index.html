@@ -1,0 +1,4671 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardVault - แพลตฟอร์มการ์ดเกม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #FF5BA3;
+  --pink-soft: #FF7AB8;
+  --pink-glow: rgba(255, 91, 163, 0.15);
+  --pink-glow-strong: rgba(255, 91, 163, 0.3);
+  --tiffany: #0ABAB5;
+  --tiffany-glow: rgba(10, 186, 181, 0.2);
+  --purple: #8B5CF6;
+  --purple-glow: rgba(139, 92, 246, 0.15);
+  --navy: #1A1A2E;
+  --navy-light: #24243E;
+  --midnight: #0F0F23;
+  --white: #FFFFFF;
+  --gray: #6B7280;
+  --gray-light: #9CA3AF;
+  --green: #10B981;
+  --gold: #FBBF24;
+  --red: #EF4444;
+  --orange: #F97316;
+  --gradient: linear-gradient(135deg, #FF5BA3, #0ABAB5);
+  --gradient-purple: linear-gradient(135deg, #8B5CF6, #FF5BA3);
+  --gradient-subtle: linear-gradient(135deg, rgba(255,91,163,0.08), rgba(10,186,181,0.08));
+  --bg: #ffffff;
+  --bg-card: rgba(255,255,255,0.8);
+  --bg-card-hover: rgba(255,255,255,0.95);
+  --border: rgba(0,0,0,0.06);
+  --border-hover: rgba(0,0,0,0.12);
+  --text: #1A1A2E;
+  --text-secondary: #4B5563;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md: 0 8px 32px rgba(0,0,0,0.08);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.1);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Inter', 'IBM Plex Sans Thai', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Witly background radial gradients */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(255, 91, 163, 0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(10, 186, 181, 0.07) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 80%, rgba(139, 92, 246, 0.06) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1, h2, h3, h4 {
+  font-family: 'Inter', 'IBM Plex Sans Thai', sans-serif;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== HEADER ===== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  position: relative;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  background: var(--gradient);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 16px var(--pink-glow-strong);
+}
+
+.logo-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: 0.02em;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-sub {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ===== SEARCH ===== */
+.search-box {
+  flex: 1;
+  max-width: 500px;
+  position: relative;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 11px 16px 11px 42px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  outline: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.search-box input:focus {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px var(--pink-glow), var(--shadow-md);
+}
+
+.search-box input::placeholder { color: var(--gray-light); }
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gray-light);
+  font-size: 1rem;
+}
+
+/* ===== NAV TABS ===== */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.nav-tab {
+  padding: 8px 18px;
+  border-radius: 100px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  background: rgba(255, 91, 163, 0.06);
+  color: var(--text);
+}
+
+.nav-tab.active {
+  background: var(--gradient);
+  color: white;
+  box-shadow: 0 4px 16px var(--pink-glow-strong);
+}
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  max-width: 1400px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-chip .val {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* ===== FILTERS ===== */
+.filters-bar {
+  max-width: 1400px;
+  margin: 12px auto 0;
+  padding: 0 24px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.filter-select {
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  min-width: 140px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+}
+
+.filter-select:focus {
+  border-color: var(--tiffany);
+  box-shadow: 0 0 0 3px var(--tiffany-glow), var(--shadow-sm);
+}
+
+.sort-btn {
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sort-btn:hover { border-color: var(--border-hover); color: var(--text); }
+.sort-btn.active { border-color: var(--tiffany); color: var(--tiffany); }
+
+.results-count {
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* ===== CARD GRID ===== */
+.main-content {
+  max-width: 1400px;
+  margin: 20px auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
+}
+
+/* ===== SKELETON LOADING ===== */
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
+}
+
+.skeleton-card {
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.skeleton-img {
+  width: 100%;
+  aspect-ratio: 245/342;
+  background: linear-gradient(90deg, rgba(0,0,0,0.03) 25%, rgba(0,0,0,0.06) 50%, rgba(0,0,0,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-text {
+  margin: 10px 14px;
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(0,0,0,0.03) 25%, rgba(0,0,0,0.06) 50%, rgba(0,0,0,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-text.short { width: 60%; }
+.skeleton-text.price { width: 40%; margin-bottom: 14px; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ===== POKE CARD (Witly glassmorphism) ===== */
+.poke-card {
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+
+.poke-card:hover {
+  border-color: rgba(0,0,0,0.1);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+}
+
+.poke-card-img {
+  width: 100%;
+  aspect-ratio: 245/342;
+  object-fit: contain;
+  padding: 10px;
+  background: linear-gradient(135deg, rgba(255,91,163,0.03), rgba(10,186,181,0.03));
+}
+
+.poke-card-info {
+  padding: 10px 14px 14px;
+}
+
+.poke-card-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poke-card-name-th {
+  font-size: 0.74rem;
+  color: var(--tiffany);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poke-card-set {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poke-card-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.price-val {
+  font-weight: 800;
+  font-size: 0.95rem;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.price-na {
+  font-size: 0.8rem;
+  color: var(--gray);
+}
+
+.rarity-badge {
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: var(--purple-glow);
+  color: var(--purple);
+  font-weight: 600;
+}
+
+.poke-card .collection-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(10px);
+  color: var(--text-secondary);
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.poke-card:hover .collection-btn { opacity: 1; }
+.poke-card .collection-btn:hover { background: var(--pink); color: white; }
+.poke-card .collection-btn.in-collection { opacity: 1; background: var(--green); color: white; }
+
+/* ===== SECTION HEADERS ===== */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  margin-top: 8px;
+}
+
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+
+.section-link {
+  font-size: 0.85rem;
+  color: var(--pink);
+  text-decoration: none;
+  cursor: pointer;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.section-link:hover { color: var(--pink-soft); }
+
+/* ===== TOP CARDS HORIZONTAL SCROLL ===== */
+.top-cards-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  margin-bottom: 28px;
+  scroll-snap-type: x mandatory;
+}
+
+.top-cards-scroll::-webkit-scrollbar { height: 4px; }
+.top-cards-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.04); border-radius: 2px; }
+.top-cards-scroll::-webkit-scrollbar-thumb { background: var(--pink-glow-strong); border-radius: 2px; }
+
+.top-cards-scroll .poke-card {
+  min-width: 175px;
+  max-width: 175px;
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+.top-rank-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);
+}
+
+/* ===== CARD MODAL (Witly glassmorphism) ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(26,26,46,0.5);
+  backdrop-filter: blur(12px);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal-card {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 24px;
+  max-width: 780px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 0;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.15);
+}
+
+.modal-card .modal-img {
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(255,91,163,0.05), rgba(10,186,181,0.05));
+  border-radius: 24px 0 0 24px;
+}
+
+.modal-card .modal-img img {
+  width: 100%;
+  max-width: 240px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+.modal-card .modal-details {
+  padding: 28px;
+}
+
+.modal-close {
+  float: right;
+  background: rgba(0,0,0,0.05);
+  border: none;
+  color: var(--gray);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 50%;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.modal-close:hover { background: rgba(0,0,0,0.1); color: var(--navy); }
+
+.modal-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 1.4rem;
+  margin-bottom: 2px;
+  color: var(--navy);
+  letter-spacing: -0.02em;
+}
+
+.modal-title-th {
+  font-size: 0.9rem;
+  color: var(--tiffany);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.modal-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-bottom: 16px;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.detail-row .label { color: var(--text-secondary); }
+.detail-row .value { font-weight: 600; color: var(--navy); }
+
+.price-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.price-box {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--gradient-subtle);
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.price-box .price-label {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.price-box .price-amount {
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-top: 4px;
+  color: var(--navy);
+}
+
+.price-box .price-amount.market {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== MARKET PRICE SECTION ===== */
+.market-price-section {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.market-price-section h4 {
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+  color: var(--tiffany);
+  font-weight: 700;
+}
+
+.price-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.price-compare-item {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.8);
+  text-align: center;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+
+.price-compare-item:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.price-compare-item .pc-source {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+  font-weight: 600;
+}
+
+.price-compare-item .pc-price {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.price-compare-item .pc-price.gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.price-compare-item.thai-est {
+  border: 1px solid var(--tiffany-glow);
+  background: rgba(10, 186, 181, 0.05);
+}
+
+.price-verdict {
+  text-align: center;
+  padding: 10px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.price-verdict.cheap { background: rgba(16, 185, 129, 0.1); color: var(--green); }
+.price-verdict.fair { background: rgba(251, 191, 36, 0.1); color: #D97706; }
+.price-verdict.expensive { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+
+.compare-bar-chart {
+  width: 100%;
+  height: 100px;
+}
+
+.ebay-sold-list {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.ebay-sold-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.ebay-sold-item .ebay-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 8px;
+  color: var(--text-secondary);
+}
+
+.ebay-sold-item .ebay-price {
+  font-weight: 700;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.ebay-sold-item .ebay-date {
+  font-size: 0.7rem;
+  color: var(--gray);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+/* ===== FB GROUP PRICES ===== */
+.fb-prices-section {
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(59, 130, 246, 0.04);
+  border-radius: 14px;
+  border: 1px solid rgba(59, 130, 246, 0.12);
+}
+.fb-prices-section h4 {
+  font-size: 0.85rem;
+  color: #3b82f6;
+  margin: 0 0 8px 0;
+  font-weight: 700;
+}
+.fb-price-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.fb-price-item .fb-group { color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 8px; }
+.fb-price-item .fb-price { font-weight: 700; color: #3b82f6; white-space: nowrap; }
+.fb-price-item .fb-cond { font-size: 0.7rem; color: var(--gray); margin-left: 8px; }
+.fb-avg-badge {
+  display: inline-block;
+  background: rgba(59, 130, 246, 0.08);
+  color: #3b82f6;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* ===== EBAY GRADED PRICES ===== */
+.ebay-graded-section {
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(16, 185, 129, 0.04);
+  border-radius: 14px;
+  border: 1px solid rgba(16, 185, 129, 0.12);
+}
+.ebay-graded-section h4 {
+  font-size: 0.85rem;
+  color: var(--green);
+  margin: 0 0 8px 0;
+  font-weight: 700;
+}
+.graded-price-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.graded-price-box {
+  text-align: center;
+  padding: 10px;
+  background: rgba(255,255,255,0.8);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.graded-price-box .gp-grade {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--green);
+  margin-bottom: 4px;
+}
+.graded-price-box .gp-price {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--navy);
+}
+.graded-price-box .gp-count {
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Report Price Form */
+.report-price-section {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(139, 92, 246, 0.04);
+  border: 1px solid rgba(139, 92, 246, 0.12);
+}
+
+.report-price-section h4 {
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.report-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.report-form-grid input,
+.report-form-grid select {
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.9);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: inherit;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.report-form-grid input:focus,
+.report-form-grid select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--purple-glow);
+}
+
+.report-form-grid input::placeholder { color: var(--gray-light); }
+
+.btn-report-price {
+  width: 100%;
+  padding: 10px;
+  border-radius: 100px;
+  border: none;
+  background: var(--purple);
+  color: white;
+  font-weight: 600;
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 16px var(--purple-glow);
+}
+
+.btn-report-price:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+}
+
+.community-reports-list {
+  max-height: 150px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.community-report-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+
+.community-report-item .cr-source {
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.community-report-item .cr-price {
+  font-weight: 700;
+  color: #D97706;
+}
+
+.community-report-item .cr-reporter {
+  color: var(--gray);
+  font-size: 0.7rem;
+  margin-left: 6px;
+}
+
+.loading-spinner-sm {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--tiffany);
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.btn-add-collection, .btn-set-alert {
+  flex: 1;
+  padding: 12px;
+  border-radius: 100px;
+  border: none;
+  color: white;
+  font-weight: 600;
+  font-size: 0.9rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 120px;
+}
+
+.btn-add-collection {
+  background: var(--pink);
+  box-shadow: 0 4px 16px var(--pink-glow-strong);
+}
+
+.btn-add-collection:hover {
+  background: var(--pink-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px var(--pink-glow-strong);
+}
+
+.btn-set-alert {
+  background: var(--purple);
+  box-shadow: 0 4px 16px var(--purple-glow);
+}
+
+.btn-set-alert:hover {
+  background: #9B6FF6;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.3);
+}
+
+/* ===== ALERT MODAL ===== */
+.alert-form {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(139, 92, 246, 0.04);
+  border: 1px solid rgba(139, 92, 246, 0.12);
+  display: none;
+}
+
+.alert-form.show { display: block; }
+
+.alert-form h4 {
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.alert-form-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.alert-form-row select, .alert-form-row input {
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.9);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.alert-form-row input { flex: 1; }
+
+.alert-form-row select:focus, .alert-form-row input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--purple-glow);
+}
+
+.btn-save-alert {
+  padding: 10px 24px;
+  border-radius: 100px;
+  border: none;
+  background: var(--purple);
+  color: white;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 16px var(--purple-glow);
+  transition: all 0.3s ease;
+}
+
+.btn-save-alert:hover {
+  background: #9B6FF6;
+  transform: translateY(-1px);
+}
+
+/* ===== PSA GRADE TABLE ===== */
+.psa-section {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(10, 186, 181, 0.04);
+  border: 1px solid rgba(10, 186, 181, 0.12);
+}
+
+.psa-section h4 {
+  font-size: 0.85rem;
+  color: var(--tiffany);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.limited-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 100px;
+  background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(251,191,36,0.05));
+  border: 1px solid rgba(251,191,36,0.3);
+  color: #D97706;
+  margin-bottom: 8px;
+}
+
+.psa-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.psa-table th {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+}
+
+.psa-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  color: var(--text);
+}
+
+.psa-table tr:last-child td { border-bottom: none; }
+
+.psa-table .psa-grade {
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.psa-grade.raw { color: var(--gray); }
+.psa-grade.psa8 { color: var(--tiffany); }
+.psa-grade.psa9 { color: var(--purple); }
+.psa-grade.psa10 { color: #D97706; }
+
+.psa-table .psa-price-usd { color: var(--navy); font-weight: 700; }
+.psa-table .psa-price-thb { color: var(--text-secondary); }
+
+.psa-disclaimer {
+  font-size: 0.72rem;
+  color: var(--gray);
+  margin-top: 8px;
+  font-style: italic;
+}
+
+/* ===== PSA GRADE FILTER PILLS (browse bar) ===== */
+.psa-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 8px 24px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.psa-filter-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+
+.psa-pill {
+  padding: 5px 14px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.psa-pill:hover {
+  border-color: var(--tiffany);
+  color: var(--tiffany);
+}
+
+.psa-pill.active {
+  background: rgba(10, 186, 181, 0.1);
+  border-color: var(--tiffany);
+  color: var(--tiffany);
+}
+
+.psa-pill.psa10.active {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: var(--gold);
+  color: #D97706;
+}
+
+/* ===== MINI CHART ===== */
+.mini-chart-container {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.6);
+  border: 1px solid var(--border);
+}
+
+.mini-chart-container h4 {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.mini-chart {
+  width: 100%;
+  height: 80px;
+}
+
+/* ===== COLLECTION VIEW ===== */
+.view-panel { display: none; }
+.view-panel.active { display: block; }
+
+.collection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.collection-header h2 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+
+.collection-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.collection-stat {
+  text-align: center;
+}
+
+.collection-stat .num {
+  font-size: 1.6rem;
+  font-weight: 800;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.collection-stat .lbl {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.collection-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.collection-empty .empty-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+/* ===== PORTFOLIO CHART ===== */
+.portfolio-chart-wrapper {
+  margin-bottom: 24px;
+  padding: 24px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.portfolio-chart-wrapper h3 {
+  font-size: 1rem;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.portfolio-chart {
+  width: 100%;
+  height: 120px;
+}
+
+/* ===== ALERTS VIEW ===== */
+.alert-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-sm);
+}
+
+.alert-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.alert-item img {
+  width: 48px;
+  height: 67px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.alert-item-info { flex: 1; }
+.alert-item-name { font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+.alert-item-detail { font-size: 0.8rem; color: var(--text-secondary); }
+
+.alert-item-status {
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-weight: 600;
+}
+
+.alert-item-status.active { background: rgba(16, 185, 129, 0.1); color: var(--green); }
+.alert-item-status.triggered { background: rgba(251, 191, 36, 0.1); color: #D97706; }
+
+.alert-delete-btn {
+  background: none;
+  border: none;
+  color: var(--gray-light);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.alert-delete-btn:hover { color: var(--red); }
+
+/* ===== PAGINATION ===== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 30px;
+  padding-bottom: 40px;
+}
+
+.page-btn {
+  padding: 8px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.page-btn:hover { border-color: var(--pink); color: var(--pink); }
+.page-btn.active {
+  background: var(--gradient);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 4px 16px var(--pink-glow-strong);
+}
+.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ===== LOADING ===== */
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--text-secondary);
+}
+
+.loading .spinner {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--pink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+.empty-state h3 { color: var(--navy); margin-bottom: 8px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 14px 24px;
+  border-radius: 100px;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 2000;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: var(--green); color: var(--green); }
+.toast.error { border-color: var(--red); color: var(--red); }
+
+/* ===== CARD TYPE TABS ===== */
+.type-tabs {
+  max-width: 1400px;
+  margin: 12px auto 0;
+  padding: 0 24px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.type-tab {
+  padding: 8px 18px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(10px);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.type-tab:hover {
+  border-color: var(--border-hover);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.type-tab.active { font-weight: 700; }
+.type-tab[data-type=""].active { border-color: var(--pink); color: var(--pink); background: rgba(255, 91, 163, 0.06); box-shadow: 0 4px 16px var(--pink-glow); }
+.type-tab[data-type="pokemon"].active { border-color: #D97706; color: #D97706; background: rgba(251, 191, 36, 0.08); box-shadow: 0 4px 16px rgba(251,191,36,0.2); }
+.type-tab[data-type="yugioh"].active { border-color: #8B5CF6; color: #8B5CF6; background: rgba(139, 92, 246, 0.06); box-shadow: 0 4px 16px var(--purple-glow); }
+.type-tab[data-type="magic"].active { border-color: #3B82F6; color: #3B82F6; background: rgba(59, 130, 246, 0.06); box-shadow: 0 4px 16px rgba(59,130,246,0.15); }
+.type-tab[data-type="onepiece"].active { border-color: #EF4444; color: #EF4444; background: rgba(239, 68, 68, 0.06); box-shadow: 0 4px 16px rgba(239,68,68,0.15); }
+.type-tab[data-type="sports"].active { border-color: #10B981; color: #10B981; background: rgba(16, 185, 129, 0.06); box-shadow: 0 4px 16px rgba(16,185,129,0.15); }
+
+.type-tab .type-count {
+  font-size: 0.7rem;
+  padding: 1px 8px;
+  border-radius: 100px;
+  background: rgba(0,0,0,0.05);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.type-tab.active .type-count {
+  background: rgba(0,0,0,0.08);
+}
+
+/* Card accent colors per type */
+.poke-card[data-card-type="yugioh"] { border-left: 3px solid rgba(139, 92, 246, 0.3); }
+.poke-card[data-card-type="magic"] { border-left: 3px solid rgba(59, 130, 246, 0.3); }
+.poke-card[data-card-type="onepiece"] { border-left: 3px solid rgba(239, 68, 68, 0.3); }
+.poke-card[data-card-type="sports"] { border-left: 3px solid rgba(16, 185, 129, 0.3); }
+
+.card-type-badge {
+  font-size: 0.62rem;
+  padding: 2px 7px;
+  border-radius: 100px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.card-type-badge.pokemon { background: rgba(251, 191, 36, 0.1); color: #D97706; }
+.card-type-badge.yugioh { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
+.card-type-badge.magic { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+.card-type-badge.onepiece { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+.card-type-badge.sports { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+
+/* ===== LANGUAGE SELECTOR ===== */
+.lang-selector {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(0,0,0,0.04);
+  border-radius: 100px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  background: none;
+  border: none;
+  padding: 5px 9px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.lang-btn:hover { color: var(--navy); }
+
+.lang-btn.active {
+  background: var(--gradient);
+  color: #fff;
+  box-shadow: 0 2px 8px var(--pink-glow-strong);
+}
+
+/* ===== CURRENCY TOGGLE ===== */
+.currency-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 34px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.8);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  letter-spacing: 0.01em;
+}
+
+.currency-toggle:hover { border-color: var(--border-hover); color: var(--navy); }
+
+.currency-toggle.thb-active {
+  border-color: var(--tiffany);
+  color: var(--tiffany);
+  background: rgba(10, 186, 181, 0.08);
+  box-shadow: 0 0 0 2px rgba(10, 186, 181, 0.1);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .header-inner { flex-wrap: wrap; }
+  .search-box { order: 3; max-width: 100%; flex-basis: 100%; }
+  .card-grid, .skeleton-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .modal-card { grid-template-columns: 1fr; }
+  .modal-card .modal-img {
+    border-radius: 24px 24px 0 0;
+    padding: 20px;
+  }
+  .modal-card .modal-img img { max-width: 180px; }
+  .nav-tabs { order: 2; }
+  .filters-bar { gap: 6px; }
+  .filter-select { min-width: 100px; font-size: 0.8rem; }
+  .collection-stats { gap: 16px; }
+  .top-cards-scroll .poke-card { min-width: 155px; max-width: 155px; }
+  .modal-actions { flex-direction: column; }
+}
+
+@media (max-width: 480px) {
+  .card-grid, .skeleton-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .logo-sub { display: none; }
+  .nav-tabs { gap: 2px; }
+  .nav-tab { padding: 6px 12px; font-size: 0.8rem; }
+  .type-tabs {
+    gap: 6px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .type-tabs::-webkit-scrollbar { display: none; }
+  .type-tab { padding: 6px 12px; font-size: 0.78rem; flex-shrink: 0; }
+  .lang-selector { padding: 2px; }
+  .lang-btn { padding: 3px 6px; font-size: 0.62rem; }
+  .currency-toggle { width: 38px; font-size: 0.75rem; }
+}
+
+/* ===== TREND CARD ===== */
+.trend-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.trend-card:hover {
+  border-color: var(--pink-soft);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.trend-card img {
+  width: 60px;
+  height: 84px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.trend-info {
+  flex: 1;
+  min-width: 0;
+}
+.trend-info h4 {
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trend-price {
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.trend-change {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.trend-change.up { background: rgba(16,185,129,0.12); color: #059669; }
+.trend-change.down { background: rgba(239,68,68,0.12); color: #DC2626; }
+.trend-change.flat { background: rgba(107,114,128,0.12); color: #6B7280; }
+
+.trend-type-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+.trend-type-badge.pokemon { background: rgba(255,91,163,0.12); color: var(--pink); }
+.trend-type-badge.yugioh { background: rgba(139,92,246,0.12); color: var(--purple); }
+.trend-type-badge.magic { background: rgba(10,186,181,0.12); color: var(--tiffany); }
+.trend-type-badge.onepiece { background: rgba(249,115,22,0.12); color: var(--orange); }
+.trend-type-badge.sports { background: rgba(251,191,36,0.12); color: #B45309; }
+
+/* ===== PORTFOLIO SUMMARY CARD ===== */
+.pf-summary-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+.pf-summary-card .pf-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.pf-summary-card .pf-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.pf-summary-card .pf-value.positive { color: #059669; }
+.pf-summary-card .pf-value.negative { color: #DC2626; }
+.pf-summary-card .pf-value.gradient {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ===== PORTFOLIO ITEM CARD ===== */
+.pf-item-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  transition: all 0.2s;
+}
+.pf-item-card:hover {
+  border-color: var(--pink-soft);
+  box-shadow: var(--shadow-md);
+}
+.pf-item-card img {
+  width: 50px;
+  height: 70px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.pf-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.pf-item-info h4 {
+  font-size: 0.85rem;
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-item-meta {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.pf-item-pl {
+  text-align: right;
+  flex-shrink: 0;
+}
+.pf-item-pl .pl-value {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.pf-item-pl .pl-pct {
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.pf-delete-btn {
+  background: none;
+  border: none;
+  color: var(--red);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px 8px;
+  border-radius: 8px;
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
+.pf-delete-btn:hover { opacity: 1; }
+
+/* ===== CATEGORY TABS ===== */
+.category-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.category-tab {
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.category-tab.active {
+  background: var(--gradient);
+  color: white;
+  border-color: transparent;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <a href="javascript:void(0)" class="logo" onclick="switchView('browse')">
+      <div class="logo-icon">&#127183;</div>
+      <div>
+        <div class="logo-text">CardVault</div>
+        <div class="logo-sub" data-i18n="logoSub">แพลตฟอร์มการ์ดเกม</div>
+      </div>
+    </a>
+
+    <div class="search-box">
+      <span class="search-icon">&#128269;</span>
+      <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="ค้นหาการ์ด... Pokemon, Yu-Gi-Oh, Magic, One Piece" autocomplete="off">
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-view="browse" data-i18n="navBrowse">&#127183; ค้นหา</button>
+      <button class="nav-tab" data-view="collection" data-i18n="navCollection">&#128188; คอลเลคชัน</button>
+      <button class="nav-tab" data-view="alerts" data-i18n="navAlerts">&#128276; แจ้งเตือน</button>
+      <button class="nav-tab" data-view="trends" data-i18n="navTrends">&#128200; เทรนด์</button>
+      <button class="nav-tab" data-view="portfolio" data-i18n="navPortfolio">&#128176; พอร์ต</button>
+    </div>
+
+    <div class="lang-selector">
+      <button class="lang-btn active" id="lang-th" onclick="setLang('th')">TH</button>
+      <button class="lang-btn" id="lang-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="lang-jp" onclick="setLang('jp')">JP</button>
+      <button class="lang-btn" id="lang-cn" onclick="setLang('cn')">中</button>
+    </div>
+
+    <button class="currency-toggle" id="currencyToggle" onclick="toggleCurrency()" title="สลับสกุลเงิน">
+      <span id="currencyLabel">$</span>
+    </button>
+  </div>
+</header>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-chip">&#127183; <span data-i18n="statAllCards">การ์ดทั้งหมด</span> <span class="val" id="totalCards">-</span></div>
+  <div class="stat-chip">&#128176; <span data-i18n="statPriced">มีราคา</span> <span class="val" id="pricedCards">-</span></div>
+  <div class="stat-chip">&#128230; <span data-i18n="statSets">เซ็ต</span> <span class="val" id="totalSets">-</span></div>
+  <div class="stat-chip">&#128276; <span data-i18n="statAlerts">แจ้งเตือน</span> <span class="val" id="activeAlerts">0</span></div>
+</div>
+
+<!-- CARD TYPE TABS -->
+<div class="type-tabs" id="typeTabs">
+  <button class="type-tab active" data-type=""><span data-i18n="typeAll">&#127760; ทั้งหมด</span> <span class="type-count" id="countAll">-</span></button>
+  <button class="type-tab" data-type="pokemon">&#9889; Pokemon <span class="type-count" id="countPokemon">-</span></button>
+  <button class="type-tab" data-type="yugioh">&#128081; Yu-Gi-Oh <span class="type-count" id="countYugioh">-</span></button>
+  <button class="type-tab" data-type="magic">&#10024; Magic <span class="type-count" id="countMagic">-</span></button>
+  <button class="type-tab" data-type="onepiece">&#9875; One Piece <span class="type-count" id="countOnepiece">-</span></button>
+  <button class="type-tab" data-type="sports">&#9917; Sports <span class="type-count" id="countSports">-</span></button>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-bar" id="filtersBar">
+  <select class="filter-select" id="filterLanguage">
+    <option value="">ทุกภาษา / All Languages</option>
+    <option value="en">English</option>
+    <option value="ja">Japanese</option>
+    <option value="th">Thai</option>
+  </select>
+  <select class="filter-select" id="filterSet">
+    <option value="" data-i18n="filterAllSets">ทุกเซ็ต</option>
+  </select>
+  <select class="filter-select" id="filterRarity">
+    <option value="" data-i18n="filterAllRarity">ทุกความหายาก</option>
+  </select>
+  <select class="filter-select" id="filterSort">
+    <option value="name-asc" data-i18n="sortNameAZ">ชื่อ A-Z</option>
+    <option value="name-desc" data-i18n="sortNameZA">ชื่อ Z-A</option>
+    <option value="price_market-desc" data-i18n="sortPriceHL">ราคา สูง-ต่ำ</option>
+    <option value="price_market-asc" data-i18n="sortPriceLH">ราคา ต่ำ-สูง</option>
+    <option value="set_name-asc" data-i18n="sortSetAZ">เซ็ต A-Z</option>
+  </select>
+  <span class="results-count" id="resultsCount"></span>
+</div>
+
+<!-- PSA GRADE PRICE FILTER -->
+<div class="psa-filter-bar" id="psaFilterBar">
+  <span class="psa-filter-label">&#127775; PSA ราคา:</span>
+  <button class="psa-pill active" data-grade="raw" onclick="setPsaGrade('raw')">Raw</button>
+  <button class="psa-pill" data-grade="psa8" onclick="setPsaGrade('psa8')">PSA 8</button>
+  <button class="psa-pill" data-grade="psa9" onclick="setPsaGrade('psa9')">PSA 9</button>
+  <button class="psa-pill psa10" data-grade="psa10" onclick="setPsaGrade('psa10')">PSA 10</button>
+</div>
+
+<!-- MAIN -->
+<div class="main-content">
+
+  <!-- BROWSE VIEW -->
+  <div class="view-panel active" id="browseView">
+    <!-- Top Valuable Cards -->
+    <div id="topCardsSection" style="display:none">
+      <div class="section-header">
+        <div class="section-title" data-i18n="sectionTopCards">&#128142; การ์ดราคาสูงสุด</div>
+      </div>
+      <div class="top-cards-scroll" id="topCardsScroll"></div>
+    </div>
+
+    <!-- Recently Added to Collection -->
+    <div id="recentCollSection" style="display:none">
+      <div class="section-header">
+        <div class="section-title" data-i18n="sectionRecentColl">&#128337; เพิ่มล่าสุด</div>
+        <a class="section-link" onclick="switchView('collection')" data-i18n="linkViewAll">ดูทั้งหมด</a>
+      </div>
+      <div class="top-cards-scroll" id="recentCollScroll"></div>
+    </div>
+
+    <!-- Card Grid with Skeletons -->
+    <div id="cardSkeleton" class="skeleton-grid" style="display:none"></div>
+    <div class="card-grid" id="cardGrid"></div>
+    <div id="emptyState" class="empty-state" style="display:none">
+      <div class="empty-icon">&#128269;</div>
+      <h3 data-i18n="emptyTitle">ไม่พบการ์ด</h3>
+      <p data-i18n="emptyDesc">ลองเปลี่ยนคำค้นหาหรือตัวกรอง</p>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- COLLECTION VIEW -->
+  <div class="view-panel" id="collectionView">
+    <div class="collection-header">
+      <h2 data-i18n="collTitle">&#128188; คอลเลคชันของฉัน</h2>
+      <div class="collection-stats">
+        <div class="collection-stat">
+          <div class="num" id="collCards">0</div>
+          <div class="lbl" data-i18n="collLblCards">การ์ด</div>
+        </div>
+        <div class="collection-stat">
+          <div class="num" id="collValue">$0</div>
+          <div class="lbl" data-i18n="collLblValue">มูลค่ารวม</div>
+        </div>
+      </div>
+    </div>
+    <div id="portfolioChartSection" class="portfolio-chart-wrapper" style="display:none">
+      <h3 data-i18n="collChartTitle">&#128200; มูลค่าคอลเลคชัน</h3>
+      <canvas class="portfolio-chart" id="portfolioChart"></canvas>
+    </div>
+    <div class="card-grid" id="collectionGrid"></div>
+    <div id="collectionEmpty" class="collection-empty" style="display:none">
+      <div class="empty-icon">&#128230;</div>
+      <h3 data-i18n="collEmptyTitle">ยังไม่มีการ์ดในคอลเลคชัน</h3>
+      <p data-i18n="collEmptyDesc">เพิ่มการ์ดจากหน้าค้นหาได้เลย!</p>
+    </div>
+  </div>
+
+  <!-- ALERTS VIEW -->
+  <div class="view-panel" id="alertsView">
+    <div class="collection-header">
+      <h2 data-i18n="alertsTitle">&#128276; แจ้งเตือนราคา</h2>
+      <button class="btn-save-alert" onclick="checkAlerts()" style="background:var(--tiffany)" data-i18n="alertsCheckBtn">&#8635; ตรวจสอบแจ้งเตือน</button>
+    </div>
+    <div id="alertsList"></div>
+    <div id="alertsEmpty" class="collection-empty" style="display:none">
+      <div class="empty-icon">&#128276;</div>
+      <h3 data-i18n="alertsEmptyTitle">ยังไม่มีแจ้งเตือน</h3>
+      <p data-i18n="alertsEmptyDesc">ตั้งแจ้งเตือนราคาจากหน้าดูรายละเอียดการ์ด</p>
+    </div>
+  </div>
+
+  <!-- MARKET TRENDS VIEW -->
+  <div class="view-panel" id="trendsView">
+    <div class="collection-header">
+      <h2>&#128200; Market Trends</h2>
+      <button class="btn-save-alert" onclick="loadMarketTrends()" style="background:var(--tiffany)">&#8635; รีเฟรช</button>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="trends-chart-wrapper" style="background:var(--bg-card); border-radius:16px; padding:20px; margin-bottom:20px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
+      <h3 style="margin-bottom:12px; font-size:1rem; color:var(--navy);">&#128202; Price Trends - Top 10 Cards</h3>
+      <canvas id="trendsChart" style="width:100%; height:320px;"></canvas>
+    </div>
+
+    <!-- Trend Cards by Category -->
+    <div id="trendCategories"></div>
+
+    <!-- Trend Cards List -->
+    <div id="trendCardsList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap:16px;"></div>
+
+    <div id="trendsEmpty" class="collection-empty" style="display:none">
+      <div class="empty-icon">&#128200;</div>
+      <h3>ยังไม่มีข้อมูลเทรนด์</h3>
+      <p>ต้องมีข้อมูลราคาอย่างน้อย 1 วัน</p>
+    </div>
+  </div>
+
+  <!-- PORTFOLIO TRACKER VIEW -->
+  <div class="view-panel" id="portfolioView">
+    <div class="collection-header">
+      <h2>&#128176; Portfolio Tracker</h2>
+      <button class="btn-save-alert" onclick="showAddPortfolioForm()" style="background:var(--pink)">&#10133; เพิ่มการ์ด</button>
+    </div>
+
+    <!-- Portfolio Summary -->
+    <div id="portfolioSummary" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:20px;"></div>
+
+    <!-- Add to Portfolio Form (hidden by default) -->
+    <div id="addPortfolioForm" style="display:none; background:var(--bg-card); border-radius:16px; padding:20px; margin-bottom:20px; border:1px solid var(--border);">
+      <h3 style="margin-bottom:12px; font-size:1rem;">&#10133; เพิ่มการ์ดเข้าพอร์ต</h3>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <input type="text" id="pfCardName" placeholder="ชื่อการ์ด" style="grid-column:1/-1; padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:0.9rem;">
+        <input type="number" id="pfQuantity" placeholder="จำนวน" value="1" min="1" style="padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:0.9rem;">
+        <input type="number" id="pfPurchasePrice" placeholder="ราคาซื้อ (USD)" step="0.01" style="padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:0.9rem;">
+        <select id="pfCondition" style="padding:10px 14px; border:1px solid var(--border); border-radius:10px; font-size:0.9rem;">
+          <option value="NM">Near Mint (NM)</option>
+          <option value="LP">Lightly Played (LP)</option>
+          <option value="MP">Moderately Played (MP)</option>
+          <option value="HP">Heavily Played (HP)</option>
+          <option value="PSA10">PSA 10</option>
+          <option value="PSA9">PSA 9</option>
+          <option value="PSA8">PSA 8</option>
+        </select>
+        <button onclick="addToPortfolio()" style="grid-column:1/-1; padding:10px; background:var(--gradient); color:white; border:none; border-radius:10px; font-weight:600; cursor:pointer; font-size:0.9rem;">&#10003; บันทึก</button>
+      </div>
+    </div>
+
+    <!-- Portfolio Items List -->
+    <div id="portfolioItems" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap:12px;"></div>
+
+    <div id="portfolioEmpty" class="collection-empty" style="display:none">
+      <div class="empty-icon">&#128176;</div>
+      <h3>ยังไม่มีการ์ดในพอร์ต</h3>
+      <p>เพิ่มการ์ดที่คุณซื้อเพื่อติดตามกำไร/ขาดทุน</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- CARD MODAL -->
+<div class="modal-overlay" id="cardModal">
+  <div class="modal-card">
+    <div class="modal-img">
+      <img id="modalImg" src="" alt="" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 245 342%22><rect fill=%22%23f8f8fc%22 width=%22245%22 height=%22342%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>No Image</text></svg>';this.onerror=null">
+    </div>
+    <div class="modal-details">
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+      <h2 class="modal-title" id="modalName"></h2>
+      <div class="modal-title-th" id="modalNameTh"></div>
+      <div class="modal-subtitle" id="modalSubtitle"></div>
+
+      <div id="modalDetails"></div>
+
+      <div class="price-grid" id="modalPrices"></div>
+
+      <!-- PSA Grade Price Table -->
+      <div class="psa-section" id="psaSection" style="display:none">
+        <h4>&#127775; ราคาประเมิน PSA</h4>
+        <div id="psaLimitedBadge" style="display:none">
+          <div class="limited-badge">&#11088; Limited / 1st Edition — รวม Limited premium ×1.5</div>
+        </div>
+        <table class="psa-table">
+          <thead>
+            <tr>
+              <th>เกรด</th>
+              <th>USD</th>
+              <th>THB</th>
+            </tr>
+          </thead>
+          <tbody id="psaTableBody"></tbody>
+        </table>
+        <div class="psa-disclaimer">* ราคาประเมิน อ้างอิงจากตลาด ไม่ใช่ราคาซื้อขายจริง</div>
+      </div>
+
+      <!-- Mini Price Chart -->
+      <div class="mini-chart-container" id="miniChartContainer" style="display:none">
+        <h4 data-i18n="modalPriceHistory">&#128200; ราคาย้อนหลัง</h4>
+        <canvas class="mini-chart" id="miniChart"></canvas>
+      </div>
+
+      <!-- Market Price Comparison Section -->
+      <div class="market-price-section" id="marketPriceSection" style="display:none">
+        <h4>&#128176; ราคาตลาด</h4>
+        <div class="price-compare-grid" id="priceCompareGrid"></div>
+        <div class="price-verdict" id="priceVerdict" style="display:none"></div>
+        <canvas class="compare-bar-chart" id="compareBarChart"></canvas>
+
+        <!-- eBay Sold Listings -->
+        <div id="ebaySoldSection" style="display:none; margin-top: 12px;">
+          <h4 style="font-size:0.85rem; color: var(--pink);">&#128722; eBay ขายแล้ว</h4>
+          <div class="ebay-sold-list" id="ebaySoldList"></div>
+        </div>
+
+        <!-- Community Reports -->
+        <div id="communityReportsSection" style="display:none; margin-top: 12px;">
+          <h4 style="font-size:0.85rem; color: #D97706;">&#128101; รายงานจากชุมชน</h4>
+          <div class="community-reports-list" id="communityReportsList"></div>
+        </div>
+      </div>
+
+      <!-- eBay Graded Prices (PSA 8/9/10 from actual sold listings) -->
+      <div class="ebay-graded-section" id="ebayGradedSection" style="display:none">
+        <h4>&#127942; PSA Graded Prices (eBay Sold)</h4>
+        <div class="graded-price-grid" id="gradedPriceGrid"></div>
+        <div id="gradedDetailList" style="margin-top:8px"></div>
+      </div>
+
+      <!-- FB Group Prices -->
+      <div class="fb-prices-section" id="fbPricesSection" style="display:none">
+        <h4>&#128101; ราคากลุ่ม FB</h4>
+        <div id="fbPriceAvg"></div>
+        <div id="fbPriceList" style="max-height:150px; overflow-y:auto;"></div>
+      </div>
+
+      <!-- Report Price Form -->
+      <div class="report-price-section" id="reportPriceSection">
+        <h4>&#128221; รายงานราคา</h4>
+        <div class="report-form-grid">
+          <input type="number" id="reportPrice" placeholder="ราคา (฿)" step="1" min="0">
+          <select id="reportPlatform">
+            <option value="fb_group">FB Group</option>
+            <option value="shop">ร้านค้า</option>
+            <option value="online">ออนไลน์</option>
+            <option value="lazada">Lazada</option>
+            <option value="shopee">Shopee</option>
+            <option value="other">อื่นๆ</option>
+          </select>
+          <input type="text" id="reportSource" placeholder="แหล่งที่มา (เช่น ชื่อ FB Group)">
+          <input type="text" id="reportName" placeholder="ชื่อผู้รายงาน">
+        </div>
+        <button class="btn-report-price" onclick="submitPriceReport()">&#10003; ส่งรายงานราคา</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-add-collection" id="modalAddBtn" onclick="toggleCollection()">
+          &#10133; <span data-i18n="modalBtnAddColl">เพิ่มเข้าคอลเลคชัน</span>
+        </button>
+        <button class="btn-set-alert" id="modalAlertBtn" onclick="toggleAlertForm()">
+          &#128276; <span data-i18n="modalBtnSetAlert">ตั้งแจ้งเตือนราคา</span>
+        </button>
+      </div>
+
+      <!-- Alert Form -->
+      <div class="alert-form" id="alertForm">
+        <h4 data-i18n="alertFormTitle">&#128276; ตั้งแจ้งเตือนราคา</h4>
+        <div class="alert-form-row">
+          <select id="alertDirection">
+            <option value="below" data-i18n="alertDirBelow">ราคาต่ำกว่า</option>
+            <option value="above" data-i18n="alertDirAbove">ราคาสูงกว่า</option>
+          </select>
+          <input type="number" id="alertPrice" data-i18n-placeholder="alertPricePlaceholder" placeholder="ราคาเป้าหมาย ($)" step="0.01" min="0">
+        </div>
+        <button class="btn-save-alert" onclick="saveAlert()" data-i18n="alertSaveBtn">&#10003; บันทึกแจ้งเตือน</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== BASE URL (auto-detect for proxy) =====
+const BASE = window.location.pathname.replace(/\/$/, '').replace(/\/index\.html$/, '');
+function api(path) { return BASE + path; }
+
+// ===== STATE =====
+let currentPage = 1;
+let currentView = 'browse';
+let currentCardType = '';
+let currentGrade = 'raw';
+let searchTimeout = null;
+let collectionIds = new Set();
+let currentModalCard = null;
+
+// ===== CURRENCY =====
+let useTHB = localStorage.getItem('cardvault_currency') === 'THB';
+let currentTHBRate = 34.0;
+
+async function loadExchangeRate() {
+  try {
+    const resp = await fetch(api('/api/exchange-rate'));
+    const data = await resp.json();
+    if (data && data.usd_to_thb) currentTHBRate = data.usd_to_thb;
+  } catch (e) { /* use fallback */ }
+}
+
+function toggleCurrency() {
+  useTHB = !useTHB;
+  localStorage.setItem('cardvault_currency', useTHB ? 'THB' : 'USD');
+  updateCurrencyToggleUI();
+  updateAlertPricePlaceholder();
+  // Re-render everything
+  loadCards();
+  loadTopCards();
+  if (currentView === 'collection') loadCollection();
+  if (currentView === 'alerts') loadAlerts();
+}
+
+// ===== PSA GRADE FILTER =====
+function setPsaGrade(grade) {
+  currentGrade = grade;
+  // Update pill UI
+  document.querySelectorAll('.psa-pill').forEach(pill => {
+    pill.classList.toggle('active', pill.dataset.grade === grade);
+  });
+  currentPage = 1;
+  loadCards();
+}
+
+function updateAlertPricePlaceholder() {
+  const el = document.getElementById('alertPrice');
+  if (!el) return;
+  const basePlaceholder = t('alertPricePlaceholder');
+  el.placeholder = useTHB ? basePlaceholder.replace('($)', '(฿)') : basePlaceholder;
+}
+
+function updateCurrencyToggleUI() {
+  const btn = document.getElementById('currencyToggle');
+  const label = document.getElementById('currencyLabel');
+  if (!btn || !label) return;
+  if (useTHB) {
+    label.textContent = '฿';
+    btn.classList.add('thb-active');
+  } else {
+    label.textContent = '$';
+    btn.classList.remove('thb-active');
+  }
+}
+
+// Card type display names
+const CARD_TYPE_NAMES = {
+  pokemon: 'Pokemon',
+  yugioh: 'Yu-Gi-Oh',
+  magic: 'Magic',
+  onepiece: 'One Piece',
+  sports: 'Sports',
+  dragonball: 'Dragon Ball',
+  nba: 'NBA',
+  football: 'Football',
+  baseball: 'Baseball',
+};
+
+// ===== TOAST =====
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+// ===== API CALLS =====
+async function fetchCards(params = {}) {
+  const query = new URLSearchParams({
+    q: params.q || '',
+    card_type: params.card_type || '',
+    language: params.language || '',
+    set_id: params.set_id || '',
+    rarity: params.rarity || '',
+    condition: params.condition || 'raw',
+    sort: params.sort || 'name',
+    order: params.order || 'asc',
+    page: params.page || 1,
+    limit: 40,
+  });
+  const resp = await fetch(api(`/api/cards?${query}`));
+  return resp.json();
+}
+
+async function fetchSets(cardType = '') {
+  const q = cardType ? `?card_type=${cardType}` : '';
+  const resp = await fetch(api(`/api/sets${q}`));
+  return resp.json();
+}
+
+async function fetchRarities(cardType = '') {
+  const q = cardType ? `?card_type=${cardType}` : '';
+  const resp = await fetch(api(`/api/rarities${q}`));
+  return resp.json();
+}
+
+async function fetchHealth() {
+  const resp = await fetch(api('/health'));
+  return resp.json();
+}
+
+async function fetchCollection() {
+  const resp = await fetch(api('/api/collection'));
+  return resp.json();
+}
+
+async function addToCollection(cardId) {
+  await fetch(api('/api/collection'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ card_id: cardId }),
+  });
+}
+
+async function removeFromCollection(cardId) {
+  await fetch(api(`/api/collection/${cardId}`), { method: 'DELETE' });
+}
+
+async function fetchTopCards(cardType = '') {
+  const extra = cardType ? `&card_type=${cardType}` : '';
+  const resp = await fetch(api(`/api/top-cards?limit=12${extra}`));
+  return resp.json();
+}
+
+async function fetchAlerts() {
+  const resp = await fetch(api('/api/alerts'));
+  return resp.json();
+}
+
+async function fetchPortfolioHistory() {
+  const resp = await fetch(api('/api/portfolio/history'));
+  return resp.json();
+}
+
+// ===== RENDER =====
+function formatPrice(usdVal, thbVal) {
+  if (useTHB) {
+    const v = (thbVal !== undefined && thbVal !== null) ? thbVal : (usdVal !== null && usdVal !== undefined ? usdVal * currentTHBRate : null);
+    if (v === null || v === undefined) return null;
+    const n = Number(v);
+    return n >= 100 ? `฿${Math.round(n).toLocaleString()}` : `฿${n.toFixed(1)}`;
+  }
+  if (!usdVal && usdVal !== 0) return null;
+  return `$${Number(usdVal).toFixed(2)}`;
+}
+
+function renderCard(card, opts = {}) {
+  // Use display_price from backend when a grade filter is active, else fall back to market price
+  const useGraded = card.condition && card.condition !== 'raw';
+  const priceUsd = useGraded ? card.display_price : card.price_market;
+  const priceThb = useGraded ? card.display_price_thb : card.price_market_thb;
+  const price = formatPrice(priceUsd, priceThb);
+  const gradeBadge = useGraded ? card.condition.toUpperCase().replace('PSA', 'PSA ') : '';
+  const inColl = collectionIds.has(card.id);
+  const rank = opts.rank || 0;
+  const cardType = card.card_type || 'pokemon';
+  const typeName = CARD_TYPE_NAMES[cardType] || cardType;
+  const showTypeBadge = !currentCardType; // Show type badge only in "all" view
+  return `
+    <div class="poke-card" data-card-type="${cardType}" onclick="openModal('${card.id}')">
+      ${rank ? `<div class="top-rank-badge">#${rank}</div>` : ''}
+      <button class="collection-btn ${inColl ? 'in-collection' : ''}"
+              onclick="event.stopPropagation(); quickToggle('${card.id}', this)"
+              title="${inColl ? t('titleRemove') : t('titleAdd')}">
+        ${inColl ? '&#10003;' : '&#10133;'}
+      </button>
+      <img class="poke-card-img" src="${card.image_small || ''}" alt="${card.name}" loading="lazy"
+           onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 245 342%22><rect fill=%22%23f8f8fc%22 width=%22245%22 height=%22342%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>No Image</text></svg>';this.onerror=null">
+      <div class="poke-card-info">
+        <div class="poke-card-name" title="${card.name}">
+          ${currentLang === 'th' && card.name_th ? card.name_th : card.name}
+        </div>
+        ${card.name_th && currentLang !== 'th' ? `<div class="poke-card-name-th">${card.name_th}</div>` : ''}
+        <div class="poke-card-set">
+          ${showTypeBadge ? `<span class="card-type-badge ${cardType}">${typeName}</span> ` : ''}${card.set_name || card.set_id || ''} #${card.number || ''}
+        </div>
+        <div class="poke-card-price">
+          ${price
+            ? `<span class="price-val">${price}</span>${gradeBadge ? `<span class="rarity-badge" style="background:var(--tiffany-glow);color:var(--tiffany)">${gradeBadge}</span>` : ''}`
+            : `<span class="price-na">${useGraded ? 'ไม่มีข้อมูล' : t('priceNA')}</span>`}
+          ${card.rarity ? `<span class="rarity-badge">${card.rarity}</span>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSkeletons(count = 12) {
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    html += `
+      <div class="skeleton-card">
+        <div class="skeleton-img"></div>
+        <div class="skeleton-text"></div>
+        <div class="skeleton-text short"></div>
+        <div class="skeleton-text price"></div>
+      </div>
+    `;
+  }
+  return html;
+}
+
+function renderPagination(total, pages, current) {
+  if (pages <= 1) { document.getElementById('pagination').innerHTML = ''; return; }
+  let html = '';
+  html += `<button class="page-btn" ${current <= 1 ? 'disabled' : ''} onclick="goPage(${current - 1})">${t('pagePrev')}</button>`;
+
+  const start = Math.max(1, current - 2);
+  const end = Math.min(pages, current + 2);
+
+  if (start > 1) html += `<button class="page-btn" onclick="goPage(1)">1</button>`;
+  if (start > 2) html += `<span style="color:var(--gray)">...</span>`;
+
+  for (let i = start; i <= end; i++) {
+    html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+  }
+
+  if (end < pages - 1) html += `<span style="color:var(--gray)">...</span>`;
+  if (end < pages) html += `<button class="page-btn" onclick="goPage(${pages})">${pages}</button>`;
+
+  html += `<button class="page-btn" ${current >= pages ? 'disabled' : ''} onclick="goPage(${current + 1})">${t('pageNext')}</button>`;
+  document.getElementById('pagination').innerHTML = html;
+}
+
+// ===== LOAD TOP CARDS =====
+async function loadTopCards() {
+  try {
+    const cards = await fetchTopCards(currentCardType);
+    if (cards.length === 0) {
+      document.getElementById('topCardsSection').style.display = 'none';
+      return;
+    }
+    const section = document.getElementById('topCardsSection');
+    const scroll = document.getElementById('topCardsScroll');
+    scroll.innerHTML = cards.map((c, i) => renderCard(c, { rank: i + 1 })).join('');
+    section.style.display = 'block';
+  } catch (e) {
+    console.error('Top cards error:', e);
+  }
+}
+
+// ===== LOAD RECENT COLLECTION =====
+async function loadRecentCollection() {
+  try {
+    const data = await fetchCollection();
+    if (data.items.length === 0) {
+      document.getElementById('recentCollSection').style.display = 'none';
+      return;
+    }
+    const section = document.getElementById('recentCollSection');
+    const scroll = document.getElementById('recentCollScroll');
+    const recent = data.items.slice(0, 8);
+    scroll.innerHTML = recent.map(item => {
+      const card = {
+        id: item.card_id,
+        name: item.name,
+        name_th: item.name_th,
+        set_name: item.set_name,
+        number: '',
+        image_small: item.image_small,
+        price_market: item.price_market,
+        rarity: item.rarity,
+      };
+      return renderCard(card);
+    }).join('');
+    section.style.display = 'block';
+  } catch (e) {
+    console.error('Recent collection error:', e);
+  }
+}
+
+// ===== LOAD CARDS =====
+async function loadCards() {
+  const grid = document.getElementById('cardGrid');
+  const skeleton = document.getElementById('cardSkeleton');
+  const empty = document.getElementById('emptyState');
+
+  grid.innerHTML = '';
+  skeleton.innerHTML = renderSkeletons(12);
+  skeleton.style.display = 'grid';
+  empty.style.display = 'none';
+
+  const [sortField, sortOrder] = (document.getElementById('filterSort').value || 'name-asc').split('-');
+
+  try {
+    const data = await fetchCards({
+      q: document.getElementById('searchInput').value,
+      card_type: currentCardType,
+      language: document.getElementById('filterLanguage').value,
+      set_id: document.getElementById('filterSet').value,
+      rarity: document.getElementById('filterRarity').value,
+      condition: currentGrade,
+      sort: sortField,
+      order: sortOrder,
+      page: currentPage,
+    });
+
+    skeleton.style.display = 'none';
+
+    if (!data.cards || data.cards.length === 0) {
+      empty.style.display = 'block';
+      document.getElementById('resultsCount').textContent = `0 ${t('resultsUnit')}`;
+      document.getElementById('pagination').innerHTML = '';
+      return;
+    }
+
+    grid.innerHTML = data.cards.map(c => renderCard(c)).join('');
+    document.getElementById('resultsCount').textContent = `${data.total.toLocaleString()} ${t('resultsUnit')}`;
+    renderPagination(data.total, data.pages, data.page);
+  } catch (e) {
+    skeleton.style.display = 'none';
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">&#9888;</div><h3>${t('errorTitle')}</h3><p>${e.message}</p></div>`;
+  }
+}
+
+// ===== LOAD FILTERS =====
+async function loadFilters() {
+  try {
+    const [sets, rarities] = await Promise.all([
+      fetchSets(currentCardType),
+      fetchRarities(currentCardType),
+    ]);
+
+    const setSelect = document.getElementById('filterSet');
+    // Clear existing options except the first "All" option
+    while (setSelect.options.length > 1) setSelect.remove(1);
+    sets.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.set_id;
+      opt.textContent = `${s.set_name} (${s.card_count})`;
+      setSelect.appendChild(opt);
+    });
+
+    const raritySelect = document.getElementById('filterRarity');
+    while (raritySelect.options.length > 1) raritySelect.remove(1);
+    rarities.forEach(r => {
+      if (!r.rarity) return;
+      const opt = document.createElement('option');
+      opt.value = r.rarity;
+      opt.textContent = `${r.rarity} (${r.count})`;
+      raritySelect.appendChild(opt);
+    });
+  } catch (e) {
+    console.error('Failed to load filters:', e);
+  }
+}
+
+// ===== LOAD STATS =====
+async function loadStats() {
+  try {
+    const health = await fetchHealth();
+    document.getElementById('totalCards').textContent = health.cards_in_db.toLocaleString();
+    document.getElementById('pricedCards').textContent = (health.cards_with_prices || 0).toLocaleString();
+    document.getElementById('activeAlerts').textContent = health.active_alerts || 0;
+
+    const sets = await fetchSets(currentCardType);
+    document.getElementById('totalSets').textContent = sets.length;
+
+    // Update type tab counts
+    const typeCounts = health.cards_by_type || {};
+    document.getElementById('countAll').textContent = health.cards_in_db.toLocaleString();
+    document.getElementById('countPokemon').textContent = (typeCounts.pokemon || 0).toLocaleString();
+    document.getElementById('countYugioh').textContent = (typeCounts.yugioh || 0).toLocaleString();
+    document.getElementById('countMagic').textContent = (typeCounts.magic || 0).toLocaleString();
+    document.getElementById('countOnepiece').textContent = (typeCounts.onepiece || 0).toLocaleString();
+
+    // Sports = sum of nba + football + baseball + sports
+    const sportsCount = (typeCounts.sports || 0) + (typeCounts.nba || 0) +
+                        (typeCounts.football || 0) + (typeCounts.baseball || 0);
+    document.getElementById('countSports').textContent = sportsCount.toLocaleString();
+  } catch (e) {
+    console.error('Stats error:', e);
+  }
+}
+
+// ===== COLLECTION =====
+async function loadCollection() {
+  try {
+    const data = await fetchCollection();
+    collectionIds = new Set(data.items.map(i => i.card_id));
+
+    document.getElementById('collCards').textContent = data.total_cards;
+    if (useTHB) {
+      const thbTotal = data.total_value_thb || (data.total_value_usd * currentTHBRate);
+      document.getElementById('collValue').textContent = `฿${Math.round(thbTotal).toLocaleString()}`;
+    } else {
+      document.getElementById('collValue').textContent = `$${data.total_value_usd.toFixed(2)}`;
+    }
+
+    const grid = document.getElementById('collectionGrid');
+    const empty = document.getElementById('collectionEmpty');
+
+    if (data.items.length === 0) {
+      grid.innerHTML = '';
+      empty.style.display = 'block';
+      document.getElementById('portfolioChartSection').style.display = 'none';
+    } else {
+      empty.style.display = 'none';
+      grid.innerHTML = data.items.map(item => {
+        const price = formatPrice(item.price_market, item.price_market_thb);
+        return `
+          <div class="poke-card" onclick="openModal('${item.card_id}')">
+            <button class="collection-btn in-collection"
+                    onclick="event.stopPropagation(); quickToggle('${item.card_id}', this)"
+                    title="${t('titleRemove')}">&#10003;</button>
+            <img class="poke-card-img" src="${item.image_small || ''}" alt="${item.name}" loading="lazy"
+                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 245 342%22><rect fill=%22%23f8f8fc%22 width=%22245%22 height=%22342%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>No Image</text></svg>';this.onerror=null">
+            <div class="poke-card-info">
+              <div class="poke-card-name">${item.name}</div>
+              ${item.name_th ? `<div class="poke-card-name-th">${item.name_th}</div>` : ''}
+              <div class="poke-card-set">${item.set_name || ''} | x${item.quantity}</div>
+              <div class="poke-card-price">
+                ${price ? `<span class="price-val">${price}</span>` : '<span class="price-na">-</span>'}
+                ${item.rarity ? `<span class="rarity-badge">${item.rarity}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Load portfolio chart
+      loadPortfolioChart();
+    }
+  } catch (e) {
+    console.error('Collection error:', e);
+  }
+}
+
+async function quickToggle(cardId, btn) {
+  if (collectionIds.has(cardId)) {
+    await removeFromCollection(cardId);
+    collectionIds.delete(cardId);
+    btn.classList.remove('in-collection');
+    btn.innerHTML = '&#10133;';
+    btn.title = t('titleAdd');
+    showToast(t('toastRemoved'));
+  } else {
+    await addToCollection(cardId);
+    collectionIds.add(cardId);
+    btn.classList.add('in-collection');
+    btn.innerHTML = '&#10003;';
+    btn.title = t('titleRemove');
+    showToast(t('toastAdded'));
+  }
+  if (currentView === 'collection') loadCollection();
+}
+
+// ===== MINI CHART DRAWING (Canvas) =====
+function drawLineChart(canvas, data, opts = {}) {
+  if (!data || data.length < 2) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+
+  const values = data.map(d => d.value);
+  const minVal = Math.min(...values) * 0.95;
+  const maxVal = Math.max(...values) * 1.05;
+  const range = maxVal - minVal || 1;
+
+  const padding = { top: 10, right: 10, bottom: 20, left: 40 };
+  const chartW = w - padding.left - padding.right;
+  const chartH = h - padding.top - padding.bottom;
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = padding.top + (chartH / 3) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(w - padding.right, y);
+    ctx.stroke();
+
+    // Labels
+    const val = maxVal - (range / 3) * i;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    const chartSymbol = (typeof useTHB !== 'undefined' && useTHB) ? '฿' : '$';
+    const chartFmt = (typeof useTHB !== 'undefined' && useTHB) ? Math.round(val).toString() : val.toFixed(2);
+    ctx.fillText(chartSymbol + chartFmt, padding.left - 4, y + 3);
+  }
+
+  // Draw line
+  const gradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+  gradient.addColorStop(0, opts.color || '#FF5BA3');
+  gradient.addColorStop(1, opts.colorEnd || '#0ABAB5');
+
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+
+  const points = [];
+  data.forEach((d, i) => {
+    const x = padding.left + (i / (data.length - 1)) * chartW;
+    const y = padding.top + (1 - (d.value - minVal) / range) * chartH;
+    points.push({ x, y });
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Fill area
+  const fillGradient = ctx.createLinearGradient(0, padding.top, 0, h - padding.bottom);
+  fillGradient.addColorStop(0, 'rgba(255, 91, 163, 0.12)');
+  fillGradient.addColorStop(1, 'rgba(10, 186, 181, 0.02)');
+
+  ctx.fillStyle = fillGradient;
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+  ctx.lineTo(points[points.length - 1].x, h - padding.bottom);
+  ctx.lineTo(points[0].x, h - padding.bottom);
+  ctx.closePath();
+  ctx.fill();
+
+  // Date labels
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.font = '9px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  if (data.length > 1) {
+    ctx.fillText(data[0].label, padding.left, h - 4);
+    ctx.fillText(data[data.length - 1].label, w - padding.right, h - 4);
+  }
+
+  // Dots on last point
+  const last = points[points.length - 1];
+  ctx.fillStyle = opts.color || '#FF5BA3';
+  ctx.beginPath();
+  ctx.arc(last.x, last.y, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ===== PORTFOLIO CHART =====
+async function loadPortfolioChart() {
+  try {
+    const history = await fetchPortfolioHistory();
+    if (history.length < 1) {
+      document.getElementById('portfolioChartSection').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('portfolioChartSection').style.display = 'block';
+    const canvas = document.getElementById('portfolioChart');
+    const chartData = history.map(h => ({
+      label: h.date.slice(5), // MM-DD
+      value: h.total_value,
+    }));
+
+    // If only 1 point, duplicate for visual
+    if (chartData.length === 1) {
+      chartData.unshift({ label: 'start', value: 0 });
+    }
+
+    requestAnimationFrame(() => drawLineChart(canvas, chartData));
+  } catch (e) {
+    console.error('Portfolio chart error:', e);
+  }
+}
+
+// ===== MODAL =====
+async function openModal(cardId) {
+  try {
+    const resp = await fetch(api(`/api/cards/${cardId}`));
+    const card = await resp.json();
+    currentModalCard = card;
+
+    document.getElementById('modalImg').src = card.image_large || card.image_small || '';
+    // TH: show Thai name as primary if available; EN/JP/CN: show English name
+    const modalDisplayName = currentLang === 'th' && card.name_th ? card.name_th : card.name;
+    document.getElementById('modalName').textContent = modalDisplayName;
+    // Show English name as subtitle when in TH mode with a Thai name, or show Thai name when in EN/JP/CN
+    const modalNameThEl = document.getElementById('modalNameTh');
+    if (currentLang === 'th' && card.name_th) {
+      modalNameThEl.textContent = card.name; // show EN name as secondary
+      modalNameThEl.style.display = 'block';
+    } else if (currentLang !== 'th' && card.name_th) {
+      modalNameThEl.textContent = card.name_th; // show TH name as secondary
+      modalNameThEl.style.display = 'block';
+    } else {
+      modalNameThEl.style.display = 'none';
+    }
+    const cardType = card.card_type || 'pokemon';
+    const typeName = CARD_TYPE_NAMES[cardType] || cardType;
+    document.getElementById('modalSubtitle').textContent =
+      `${typeName} | ${card.set_name || ''} #${card.number || ''} | ${card.supertype || ''} | ${card.rarity || 'N/A'}`;
+
+    let details = '';
+    details += `<div class="detail-row"><span class="label">${t('detailGame')}</span><span class="value"><span class="card-type-badge ${cardType}">${typeName}</span></span></div>`;
+    if (card.hp) {
+      const hpLabel = cardType === 'yugioh' ? t('detailATK') : cardType === 'magic' ? t('detailPower') : t('detailHP');
+      details += `<div class="detail-row"><span class="label">${hpLabel}</span><span class="value">${card.hp}</span></div>`;
+    }
+    if (card.types && card.types.length) details += `<div class="detail-row"><span class="label">${t('detailType')}</span><span class="value">${card.types.join(', ')}</span></div>`;
+    if (card.artist) details += `<div class="detail-row"><span class="label">${t('detailArtist')}</span><span class="value">${card.artist}</span></div>`;
+    details += `<div class="detail-row"><span class="label">${t('detailID')}</span><span class="value">${card.id}</span></div>`;
+    document.getElementById('modalDetails').innerHTML = details;
+
+    let prices = '';
+    const priceData = [
+      { labelKey: 'priceLabelMarket', val: card.price_market, thbVal: card.price_market_thb, cls: 'market' },
+      { labelKey: 'priceLabelMid', val: card.price_mid, thbVal: card.price_mid_thb, cls: '' },
+      { labelKey: 'priceLabelLow', val: card.price_low, thbVal: card.price_low_thb, cls: '' },
+      { labelKey: 'priceLabelHigh', val: card.price_high, thbVal: card.price_high_thb, cls: '' },
+    ];
+    priceData.forEach(p => {
+      const dispPrice = p.val ? formatPrice(p.val, p.thbVal) : '-';
+      prices += `<div class="price-box">
+        <div class="price-label">${t(p.labelKey)}</div>
+        <div class="price-amount ${p.cls}">${dispPrice}</div>
+      </div>`;
+    });
+    document.getElementById('modalPrices').innerHTML = prices;
+
+    // Collection button state
+    const inColl = collectionIds.has(card.id);
+    const btn = document.getElementById('modalAddBtn');
+    btn.innerHTML = inColl ? `&#10003; ${t('modalBtnInColl')}` : `&#10133; ${t('modalBtnAddColl')}`;
+    btn.style.background = inColl ? 'var(--green)' : 'var(--pink)';
+
+    // Alert button state
+    const alertBtn = document.getElementById('modalAlertBtn');
+    if (card.alert) {
+      const alertDisplayPrice = useTHB
+        ? `฿${Math.round(card.alert.target_price * currentTHBRate)}`
+        : `$${card.alert.target_price.toFixed(2)}`;
+      alertBtn.innerHTML = `&#128276; ${t('modalBtnSetAlert')}: ${card.alert.direction === 'below' ? '< ' : '> '}${alertDisplayPrice}`;
+      alertBtn.style.background = 'var(--green)';
+    } else {
+      alertBtn.innerHTML = `&#128276; ${t('modalBtnSetAlert')}`;
+      alertBtn.style.background = 'var(--purple)';
+    }
+
+    // Alert form reset
+    document.getElementById('alertForm').classList.remove('show');
+    if (card.price_market) {
+      const defaultTarget = useTHB
+        ? Math.round(card.price_market * currentTHBRate * 0.9)
+        : (card.price_market * 0.9).toFixed(2);
+      document.getElementById('alertPrice').value = defaultTarget;
+    }
+    // Update placeholder to show current currency
+    const alertPriceInput = document.getElementById('alertPrice');
+    alertPriceInput.placeholder = useTHB ? 'ราคาเป้าหมาย (฿)' : alertPriceInput.placeholder;
+
+    // Mini price chart
+    const chartContainer = document.getElementById('miniChartContainer');
+    if (card.price_history && card.price_history.length >= 2) {
+      chartContainer.style.display = 'block';
+      const canvas = document.getElementById('miniChart');
+      const chartData = card.price_history.reverse().map(h => ({
+        label: h.date.slice(5),
+        value: h.price_market || 0,
+      }));
+      requestAnimationFrame(() => drawLineChart(canvas, chartData));
+    } else {
+      chartContainer.style.display = 'none';
+    }
+
+    document.getElementById('cardModal').classList.add('show');
+
+    // Load market price data asynchronously (don't block modal open)
+    loadMarketPrices(card.id);
+
+    // Load PSA graded prices (real eBay sold data)
+    loadPsaPrices(card);
+
+    // Load eBay graded prices (PSA 8/9/10 sold listings)
+    loadEbayGradedPrices(card.id);
+
+    // Load FB group prices
+    loadFbPrices(card.id);
+  } catch (e) {
+    console.error('Modal error:', e);
+  }
+}
+
+async function loadPsaPrices(card) {
+  const section = document.getElementById('psaSection');
+  const tbody = document.getElementById('psaTableBody');
+  const disclaimer = section.querySelector('.psa-disclaimer');
+  const limitedBadge = document.getElementById('psaLimitedBadge');
+
+  // Show immediately with estimated prices from card detail
+  if (card.price_raw != null) {
+    section.style.display = 'block';
+    const grades = [
+      { label: 'Raw', cls: 'raw', usd: card.price_raw, thb: card.price_raw_thb, src: 'est' },
+      { label: 'PSA 8', cls: 'psa8', usd: card.price_psa8, thb: card.price_psa8_thb, src: 'est' },
+      { label: 'PSA 9', cls: 'psa9', usd: card.price_psa9, thb: card.price_psa9_thb, src: 'est' },
+      { label: 'PSA 10', cls: 'psa10', usd: card.price_psa10, thb: card.price_psa10_thb, src: 'est' },
+    ];
+    tbody.innerHTML = grades.map(g => `<tr>
+      <td><span class="psa-grade ${g.cls}">${g.label}</span></td>
+      <td class="psa-price-usd">${g.usd != null ? formatPrice(g.usd, g.thb) : '-'}</td>
+      <td style="color:var(--text-secondary);font-size:0.8em">กำลังโหลด...</td>
+    </tr>`).join('');
+    if (card.is_limited) {
+      limitedBadge.style.display = 'block';
+    } else {
+      limitedBadge.style.display = 'none';
+    }
+  }
+
+  // Fetch real PSA prices from eBay
+  try {
+    const resp = await fetch(api(`/api/cards/${card.id}/psa`));
+    if (!resp.ok) return;
+    const psa = await resp.json();
+
+    section.style.display = 'block';
+    const grades = [
+      { label: 'Raw', cls: 'raw', key: 'price_raw' },
+      { label: 'PSA 8', cls: 'psa8', key: 'price_psa8' },
+      { label: 'PSA 9', cls: 'psa9', key: 'price_psa9' },
+      { label: 'PSA 10', cls: 'psa10', key: 'price_psa10' },
+    ];
+
+    tbody.innerHTML = grades.map(g => {
+      const usd = psa[g.key];
+      const thbVal = psa[`${g.key}_thb`];
+      const src = psa[`${g.key}_source`];
+      const count = psa[`${g.key}_count`] || 0;
+      const srcBadge = src === 'ebay_sold'
+        ? `<span style="color:var(--green);font-size:0.7em">eBay (${count})</span>`
+        : `<span style="color:var(--text-secondary);font-size:0.7em">ประเมิน</span>`;
+      return `<tr>
+        <td><span class="psa-grade ${g.cls}">${g.label}</span></td>
+        <td class="psa-price-usd">${usd != null ? formatPrice(usd, thbVal) : '-'}</td>
+        <td>${srcBadge}</td>
+      </tr>`;
+    }).join('');
+
+    disclaimer.textContent = psa.disclaimer || 'ราคาจาก eBay sold listings';
+    if (psa.is_limited) {
+      limitedBadge.style.display = 'block';
+    }
+  } catch (e) {
+    console.error('PSA load error:', e);
+  }
+}
+
+async function loadEbayGradedPrices(cardId) {
+  const section = document.getElementById('ebayGradedSection');
+  const grid = document.getElementById('gradedPriceGrid');
+  const detailList = document.getElementById('gradedDetailList');
+  section.style.display = 'none';
+  grid.innerHTML = '';
+  detailList.innerHTML = '';
+
+  try {
+    const resp = await fetch(api(`/api/cards/${cardId}/ebay-graded`));
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const graded = data.graded;
+    if (!graded) return;
+
+    let hasData = false;
+    let gridHtml = '';
+    let detailHtml = '';
+
+    for (const grade of ['PSA8', 'PSA9', 'PSA10']) {
+      const g = graded[grade];
+      const label = grade.replace('PSA', 'PSA ');
+      const avg = g?.average_usd;
+      const avgThb = g?.average_thb;
+      const count = g?.count || 0;
+
+      if (count > 0) hasData = true;
+
+      const priceDisplay = avg != null ? formatPrice(avg, avgThb) : '-';
+      gridHtml += `<div class="graded-price-box">
+        <div class="gp-grade">${label}</div>
+        <div class="gp-price">${priceDisplay}</div>
+        <div class="gp-count">${count} sold</div>
+      </div>`;
+
+      // Show top 3 sold listings per grade
+      if (g?.results?.length > 0) {
+        detailHtml += `<div style="margin-top:6px;font-size:0.75rem;color:var(--text-secondary)"><b>${label}:</b></div>`;
+        g.results.slice(0, 3).forEach(item => {
+          const pFmt = useTHB ? `\u0E3F${Math.round(item.price_usd * currentTHBRate).toLocaleString()}` : `$${item.price_usd.toFixed(2)}`;
+          detailHtml += `<div class="ebay-sold-item">
+            <span class="ebay-title" title="${item.title}">${item.title}</span>
+            <span class="ebay-price">${pFmt}</span>
+            ${item.sold_date ? `<span class="ebay-date">${item.sold_date}</span>` : ''}
+          </div>`;
+        });
+      }
+    }
+
+    if (hasData) {
+      section.style.display = 'block';
+      grid.innerHTML = gridHtml;
+      detailList.innerHTML = detailHtml;
+    }
+  } catch (e) {
+    console.error('eBay graded load error:', e);
+  }
+}
+
+async function loadFbPrices(cardId) {
+  const section = document.getElementById('fbPricesSection');
+  const avgEl = document.getElementById('fbPriceAvg');
+  const listEl = document.getElementById('fbPriceList');
+  section.style.display = 'none';
+  avgEl.innerHTML = '';
+  listEl.innerHTML = '';
+
+  try {
+    const resp = await fetch(api(`/api/fb-prices?card_id=${encodeURIComponent(cardId)}`));
+    if (!resp.ok) return;
+    const data = await resp.json();
+
+    if (!data.results || data.results.length === 0) return;
+
+    section.style.display = 'block';
+
+    if (data.average_thb) {
+      const avgDisplay = useTHB
+        ? `\u0E3F${Math.round(data.average_thb).toLocaleString()}`
+        : `$${data.average_usd?.toFixed(2) || '-'}`;
+      avgEl.innerHTML = `<span class="fb-avg-badge">FB avg: ${avgDisplay} (${data.count} reports)</span>`;
+    }
+
+    let listHtml = '';
+    data.results.forEach(r => {
+      const pFmt = `\u0E3F${Math.round(r.price_thb).toLocaleString()}`;
+      listHtml += `<div class="fb-price-item">
+        <span class="fb-group">${r.source_group || 'FB Group'}</span>
+        <span class="fb-price">${pFmt}</span>
+        ${r.condition ? `<span class="fb-cond">${r.condition}</span>` : ''}
+      </div>`;
+    });
+    listEl.innerHTML = listHtml;
+  } catch (e) {
+    console.error('FB prices load error:', e);
+  }
+}
+
+function closeModal() {
+  document.getElementById('cardModal').classList.remove('show');
+  currentModalCard = null;
+}
+
+async function toggleCollection() {
+  if (!currentModalCard) return;
+  const cardId = currentModalCard.id;
+  const btn = document.getElementById('modalAddBtn');
+
+  if (collectionIds.has(cardId)) {
+    await removeFromCollection(cardId);
+    collectionIds.delete(cardId);
+    btn.innerHTML = `&#10133; ${t('modalBtnAddColl')}`;
+    btn.style.background = 'var(--pink)';
+    showToast(t('toastRemoved'));
+  } else {
+    await addToCollection(cardId);
+    collectionIds.add(cardId);
+    btn.innerHTML = `&#10003; ${t('modalBtnInColl')}`;
+    btn.style.background = 'var(--green)';
+    showToast(t('toastAdded'));
+  }
+
+  loadCards();
+  if (currentView === 'collection') loadCollection();
+}
+
+// ===== ALERTS =====
+function toggleAlertForm() {
+  const form = document.getElementById('alertForm');
+  form.classList.toggle('show');
+}
+
+async function saveAlert() {
+  if (!currentModalCard) return;
+  const inputPrice = parseFloat(document.getElementById('alertPrice').value);
+  const direction = document.getElementById('alertDirection').value;
+
+  if (!inputPrice || inputPrice <= 0) {
+    showToast(t('toastNoPrice'), 'error');
+    return;
+  }
+
+  // Convert THB input to USD for storage
+  const price = useTHB ? inputPrice / currentTHBRate : inputPrice;
+
+  try {
+    const resp = await fetch(api('/api/alerts'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        card_id: currentModalCard.id,
+        target_price: price,
+        direction: direction,
+      }),
+    });
+    const data = await resp.json();
+    showToast(`${t('toastAlertSaved')}: ${currentModalCard.name}`);
+    document.getElementById('alertForm').classList.remove('show');
+
+    // Update button — show in current currency
+    const alertBtn = document.getElementById('modalAlertBtn');
+    const displayPrice = useTHB ? `฿${Math.round(inputPrice)}` : `$${price.toFixed(2)}`;
+    alertBtn.innerHTML = `&#128276; ${t('modalBtnSetAlert')}: ${direction === 'below' ? '< ' : '> '}${displayPrice}`;
+    alertBtn.style.background = 'var(--green)';
+
+    // Update stats
+    loadStats();
+  } catch (e) {
+    showToast(t('toastError'), 'error');
+  }
+}
+
+async function loadAlerts() {
+  try {
+    const alerts = await fetchAlerts();
+    const list = document.getElementById('alertsList');
+    const empty = document.getElementById('alertsEmpty');
+
+    if (alerts.length === 0) {
+      list.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    list.innerHTML = alerts.map(a => `
+      <div class="alert-item">
+        <img src="${a.image_small || ''}" alt="${a.name}"
+             onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 245 342%22><rect fill=%22%23f8f8fc%22 width=%22245%22 height=%22342%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>No Image</text></svg>';this.onerror=null">
+        <div class="alert-item-info">
+          <div class="alert-item-name">${a.name}</div>
+          <div class="alert-item-detail">
+            ${a.set_name || ''} |
+            ${a.direction === 'below' ? t('alertDirBelowShort') : t('alertDirAboveShort')} ${useTHB ? '฿' + Math.round(a.target_price * currentTHBRate) : '$' + a.target_price.toFixed(2)}
+            | ${t('currentPrice')}: ${a.price_market ? (useTHB ? '฿' + Math.round(a.price_market * currentTHBRate) : '$' + a.price_market.toFixed(2)) : '-'}
+          </div>
+        </div>
+        <span class="alert-item-status ${a.active ? 'active' : 'triggered'}">
+          ${a.active ? t('alertWatching') : (a.triggered ? t('alertTriggered') : t('alertClosed'))}
+        </span>
+        <button class="alert-delete-btn" onclick="deleteAlert(${a.id})" title="&times;">&times;</button>
+      </div>
+    `).join('');
+  } catch (e) {
+    console.error('Alerts error:', e);
+  }
+}
+
+async function deleteAlert(id) {
+  try {
+    await fetch(api(`/api/alerts/${id}`), { method: 'DELETE' });
+    showToast(t('toastDeleted'));
+    loadAlerts();
+    loadStats();
+  } catch (e) {
+    showToast(t('toastError'), 'error');
+  }
+}
+
+async function checkAlerts() {
+  try {
+    const resp = await fetch(api('/api/alerts/check'), { method: 'POST' });
+    const data = await resp.json();
+    if (data.triggered.length > 0) {
+      showToast(`${t('alertTriggeredMsg')} ${data.triggered.length} ${t('alertTriggeredUnit')}`);
+    } else {
+      showToast(`${t('alertCheckResult')} ${data.checked} ${t('alertCheckUnit')}`);
+    }
+    loadAlerts();
+    loadStats();
+  } catch (e) {
+    showToast(t('toastError'), 'error');
+  }
+}
+
+// ===== CARD TYPE SWITCHING =====
+function switchCardType(type) {
+  currentCardType = type;
+  currentPage = 1;
+
+  // Update tab active states
+  document.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.type-tab[data-type="${type}"]`).classList.add('active');
+
+  // Reset filter dropdowns
+  document.getElementById('filterLanguage').value = '';
+  document.getElementById('filterSet').value = '';
+  document.getElementById('filterRarity').value = '';
+
+  // Reload everything for the new type
+  loadFilters();
+  loadCards();
+  loadTopCards();
+  loadStats();
+}
+
+// ===== MARKET TRENDS =====
+async function loadMarketTrends() {
+  try {
+    const resp = await fetch(api('/api/market/trends'));
+    const data = await resp.json();
+    const cards = data.cards || [];
+    const categories = data.categories || {};
+
+    if (cards.length === 0) {
+      document.getElementById('trendsEmpty').style.display = 'flex';
+      document.getElementById('trendCardsList').innerHTML = '';
+      document.getElementById('trendCategories').innerHTML = '';
+      return;
+    }
+    document.getElementById('trendsEmpty').style.display = 'none';
+
+    // Draw multi-line chart
+    drawTrendsChart(cards);
+
+    // Category tabs
+    const catTypes = Object.keys(categories);
+    let catHtml = '<div class="category-tabs">';
+    catHtml += '<button class="category-tab active" onclick="filterTrendCategory(\'all\')">All</button>';
+    catTypes.forEach(ct => {
+      const label = ct.charAt(0).toUpperCase() + ct.slice(1);
+      catHtml += `<button class="category-tab" onclick="filterTrendCategory('${ct}')">${label} (${categories[ct].length})</button>`;
+    });
+    catHtml += '</div>';
+    document.getElementById('trendCategories').innerHTML = catHtml;
+
+    // Render cards
+    renderTrendCards(cards);
+  } catch (e) {
+    console.error('loadMarketTrends error:', e);
+  }
+}
+
+function filterTrendCategory(cat) {
+  document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  // Re-render filtered
+  fetch(api('/api/market/trends')).then(r => r.json()).then(data => {
+    const cards = cat === 'all' ? data.cards : (data.categories[cat] || []);
+    renderTrendCards(cards);
+  });
+}
+
+function renderTrendCards(cards) {
+  const container = document.getElementById('trendCardsList');
+  container.innerHTML = cards.map((card, i) => {
+    const price = useTHB ? `฿${Math.round(card.current_price_thb || card.current_price * currentTHBRate)}` : `$${card.current_price.toFixed(2)}`;
+    const changeClass = card.change_7d_pct > 0 ? 'up' : card.change_7d_pct < 0 ? 'down' : 'flat';
+    const changeSign = card.change_7d_pct > 0 ? '+' : '';
+    const typeClass = card.card_type || 'pokemon';
+    const img = card.image_small || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 84%22><rect fill=%22%23f0f0f5%22 width=%2260%22 height=%2284%22 rx=%224%22/></svg>';
+    return `
+      <div class="trend-card" onclick="openModal('${card.card_id}')" style="cursor:pointer">
+        <img src="${img}" alt="${card.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 84%22><rect fill=%22%23f0f0f5%22 width=%2260%22 height=%2284%22 rx=%224%22/></svg>'">
+        <div class="trend-info">
+          <div><span class="trend-type-badge ${typeClass}">${card.card_type || 'other'}</span><span style="font-size:0.75rem; color:var(--gray)">#${i + 1}</span></div>
+          <h4>${card.name}</h4>
+          <div class="trend-price">${price}</div>
+          <div style="margin-top:4px">
+            <span class="trend-change ${changeClass}">${changeSign}${card.change_7d_pct}% (7d)</span>
+            ${card.rarity ? `<span style="font-size:0.72rem; color:var(--gray-light); margin-left:6px">${card.rarity}</span>` : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function drawTrendsChart(cards) {
+  const canvas = document.getElementById('trendsChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+
+  const padding = { top: 20, right: 20, bottom: 30, left: 50 };
+  const chartW = w - padding.left - padding.right;
+  const chartH = h - padding.top - padding.bottom;
+
+  // Colors for lines (Witly palette)
+  const colors = ['#FF5BA3', '#0ABAB5', '#8B5CF6', '#F97316', '#FBBF24', '#10B981', '#EF4444', '#6366F1', '#EC4899', '#14B8A6'];
+
+  // Collect all dates and find range
+  let allDates = new Set();
+  let allPrices = [];
+  const validCards = cards.filter(c => c.price_history && c.price_history.length >= 2);
+
+  if (validCards.length === 0) {
+    // No history data, draw placeholder
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.font = '14px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Not enough price history data yet', w / 2, h / 2);
+    return;
+  }
+
+  validCards.forEach(c => {
+    c.price_history.forEach(ph => {
+      allDates.add(ph.date);
+      allPrices.push(ph.price);
+    });
+  });
+
+  const sortedDates = [...allDates].sort();
+  const minPrice = Math.min(...allPrices) * 0.9;
+  const maxPrice = Math.max(...allPrices) * 1.1;
+  const priceRange = maxPrice - minPrice || 1;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padding.top + (chartH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(w - padding.right, y);
+    ctx.stroke();
+    const val = maxPrice - (priceRange / 4) * i;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('$' + val.toFixed(0), padding.left - 6, y + 3);
+  }
+
+  // Draw each card's line
+  validCards.forEach((card, ci) => {
+    const color = colors[ci % colors.length];
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+
+    let started = false;
+    card.price_history.forEach(ph => {
+      const dateIdx = sortedDates.indexOf(ph.date);
+      const x = padding.left + (dateIdx / Math.max(sortedDates.length - 1, 1)) * chartW;
+      const y = padding.top + (1 - (ph.price - minPrice) / priceRange) * chartH;
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Label at end
+    const lastPh = card.price_history[card.price_history.length - 1];
+    const lastDateIdx = sortedDates.indexOf(lastPh.date);
+    const lx = padding.left + (lastDateIdx / Math.max(sortedDates.length - 1, 1)) * chartW;
+    const ly = padding.top + (1 - (lastPh.price - minPrice) / priceRange) * chartH;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Date labels
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.font = '9px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  if (sortedDates.length > 0) {
+    ctx.fillText(sortedDates[0], padding.left, h - 6);
+    if (sortedDates.length > 1)
+      ctx.fillText(sortedDates[sortedDates.length - 1], w - padding.right, h - 6);
+  }
+
+  // Legend
+  const legendY = h - 6;
+  let legendX = padding.left + 80;
+  ctx.font = '9px Inter, sans-serif';
+  validCards.slice(0, 5).forEach((card, ci) => {
+    const color = colors[ci % colors.length];
+    ctx.fillStyle = color;
+    ctx.fillRect(legendX, legendY - 6, 10, 3);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    const shortName = card.name.length > 12 ? card.name.slice(0, 12) + '..' : card.name;
+    ctx.textAlign = 'left';
+    ctx.fillText(shortName, legendX + 13, legendY - 2);
+    legendX += ctx.measureText(shortName).width + 26;
+  });
+}
+
+
+// ===== PORTFOLIO TRACKER =====
+async function loadPortfolioView() {
+  try {
+    // Load summary
+    const summResp = await fetch(api('/api/portfolio/summary'));
+    const summary = await summResp.json();
+
+    const plClass = summary.profit_loss_usd >= 0 ? 'positive' : 'negative';
+    const plSign = summary.profit_loss_usd >= 0 ? '+' : '';
+    const valUsd = useTHB ? `฿${Math.round(summary.total_value_thb).toLocaleString()}` : `$${summary.total_value_usd.toFixed(2)}`;
+    const costUsd = useTHB ? `฿${Math.round(summary.total_cost_thb).toLocaleString()}` : `$${summary.total_cost_usd.toFixed(2)}`;
+    const plUsd = useTHB ? `฿${Math.round(summary.profit_loss_thb).toLocaleString()}` : `$${summary.profit_loss_usd.toFixed(2)}`;
+
+    document.getElementById('portfolioSummary').innerHTML = `
+      <div class="pf-summary-card">
+        <div class="pf-label">Total Value</div>
+        <div class="pf-value gradient">${valUsd}</div>
+      </div>
+      <div class="pf-summary-card">
+        <div class="pf-label">Total Cost</div>
+        <div class="pf-value" style="color:var(--navy)">${costUsd}</div>
+      </div>
+      <div class="pf-summary-card">
+        <div class="pf-label">Profit/Loss</div>
+        <div class="pf-value ${plClass}">${plSign}${plUsd}</div>
+      </div>
+      <div class="pf-summary-card">
+        <div class="pf-label">ROI</div>
+        <div class="pf-value ${plClass}">${plSign}${summary.profit_pct}%</div>
+      </div>
+      <div class="pf-summary-card">
+        <div class="pf-label">Cards</div>
+        <div class="pf-value" style="color:var(--navy)">${summary.total_cards} (${summary.unique_cards} unique)</div>
+      </div>
+    `;
+
+    // Load items
+    const itemsResp = await fetch(api('/api/portfolio'));
+    const data = await itemsResp.json();
+    const items = data.items || [];
+
+    if (items.length === 0) {
+      document.getElementById('portfolioEmpty').style.display = 'flex';
+      document.getElementById('portfolioItems').innerHTML = '';
+      return;
+    }
+    document.getElementById('portfolioEmpty').style.display = 'none';
+
+    document.getElementById('portfolioItems').innerHTML = items.map(item => {
+      const cp = useTHB ? `฿${Math.round(item.current_value_thb || 0).toLocaleString()}` : `$${(item.current_value || 0).toFixed(2)}`;
+      const pp = useTHB ? `฿${Math.round(item.total_cost_thb || 0).toLocaleString()}` : `$${(item.total_cost || 0).toFixed(2)}`;
+      const pl = item.profit_loss || 0;
+      const plStr = useTHB ? `฿${Math.round(item.profit_loss_thb || 0).toLocaleString()}` : `$${pl.toFixed(2)}`;
+      const plClass = pl >= 0 ? 'positive' : 'negative';
+      const plSign = pl >= 0 ? '+' : '';
+      const img = item.image_small || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 50 70%22><rect fill=%22%23f0f0f5%22 width=%2250%22 height=%2270%22 rx=%224%22/></svg>';
+      return `
+        <div class="pf-item-card">
+          <img src="${img}" alt="${item.card_name}" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 50 70%22><rect fill=%22%23f0f0f5%22 width=%2250%22 height=%2270%22 rx=%224%22/></svg>'">
+          <div class="pf-item-info">
+            <h4>${item.card_name}</h4>
+            <div class="pf-item-meta">x${item.quantity} | ${item.condition} | Cost: ${pp}</div>
+          </div>
+          <div class="pf-item-pl">
+            <div class="pl-value" style="color:${pl >= 0 ? '#059669' : '#DC2626'}">${plSign}${plStr}</div>
+            <div class="pl-pct" style="color:${pl >= 0 ? '#059669' : '#DC2626'}">${plSign}${item.profit_pct}%</div>
+            <div style="font-size:0.75rem; color:var(--gray)">Value: ${cp}</div>
+          </div>
+          <button class="pf-delete-btn" onclick="deletePortfolioItem('${item.id}')" title="Remove">&times;</button>
+        </div>`;
+    }).join('');
+
+  } catch (e) {
+    console.error('loadPortfolioView error:', e);
+  }
+}
+
+function showAddPortfolioForm() {
+  const form = document.getElementById('addPortfolioForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function addToPortfolio() {
+  const cardName = document.getElementById('pfCardName').value.trim();
+  const quantity = parseInt(document.getElementById('pfQuantity').value) || 1;
+  const purchasePrice = parseFloat(document.getElementById('pfPurchasePrice').value);
+  const condition = document.getElementById('pfCondition').value;
+
+  if (!cardName) { showToast('Please enter card name', 'error'); return; }
+  if (isNaN(purchasePrice) || purchasePrice <= 0) { showToast('Please enter valid purchase price', 'error'); return; }
+
+  try {
+    const resp = await fetch(api('/api/portfolio'), {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ card_name: cardName, quantity, purchase_price: purchasePrice, condition })
+    });
+    const data = await resp.json();
+    if (resp.ok) {
+      showToast('Added to portfolio!');
+      document.getElementById('pfCardName').value = '';
+      document.getElementById('pfPurchasePrice').value = '';
+      document.getElementById('pfQuantity').value = '1';
+      document.getElementById('addPortfolioForm').style.display = 'none';
+      loadPortfolioView();
+    } else {
+      showToast(data.detail || 'Error', 'error');
+    }
+  } catch (e) {
+    showToast('Error adding to portfolio', 'error');
+  }
+}
+
+async function deletePortfolioItem(id) {
+  try {
+    await fetch(api(`/api/portfolio/${id}`), { method: 'DELETE' });
+    showToast('Removed from portfolio');
+    loadPortfolioView();
+  } catch (e) {
+    showToast('Error', 'error');
+  }
+}
+
+
+// ===== VIEW SWITCHING =====
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-view="${view}"]`).classList.add('active');
+
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+
+  const typeTabs = document.getElementById('typeTabs');
+
+  if (view === 'browse') {
+    document.getElementById('browseView').classList.add('active');
+    document.getElementById('filtersBar').style.display = 'flex';
+    document.getElementById('statsBar').style.display = 'flex';
+    typeTabs.style.display = 'flex';
+  } else if (view === 'collection') {
+    document.getElementById('collectionView').classList.add('active');
+    document.getElementById('filtersBar').style.display = 'none';
+    document.getElementById('statsBar').style.display = 'none';
+    typeTabs.style.display = 'none';
+    loadCollection();
+  } else if (view === 'alerts') {
+    document.getElementById('alertsView').classList.add('active');
+    document.getElementById('filtersBar').style.display = 'none';
+    document.getElementById('statsBar').style.display = 'none';
+    typeTabs.style.display = 'none';
+    loadAlerts();
+  } else if (view === 'trends') {
+    document.getElementById('trendsView').classList.add('active');
+    document.getElementById('filtersBar').style.display = 'none';
+    document.getElementById('statsBar').style.display = 'none';
+    typeTabs.style.display = 'none';
+    loadMarketTrends();
+  } else if (view === 'portfolio') {
+    document.getElementById('portfolioView').classList.add('active');
+    document.getElementById('filtersBar').style.display = 'none';
+    document.getElementById('statsBar').style.display = 'none';
+    typeTabs.style.display = 'none';
+    loadPortfolioView();
+  }
+}
+
+// ===== EVENT HANDLERS =====
+function goPage(page) {
+  currentPage = page;
+  loadCards();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('searchInput').addEventListener('input', () => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => { currentPage = 1; loadCards(); }, 300);
+});
+
+document.getElementById('filterLanguage').addEventListener('change', () => { currentPage = 1; loadCards(); });
+document.getElementById('filterSet').addEventListener('change', () => { currentPage = 1; loadCards(); });
+document.getElementById('filterRarity').addEventListener('change', () => { currentPage = 1; loadCards(); });
+document.getElementById('filterSort').addEventListener('change', () => { currentPage = 1; loadCards(); });
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchView(tab.dataset.view));
+});
+
+// Card type tab handlers
+document.querySelectorAll('.type-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchCardType(tab.dataset.type));
+});
+
+// Close modal on overlay click
+document.getElementById('cardModal').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('cardModal')) closeModal();
+});
+
+// Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// ===== LANGUAGE SWITCHER =====
+// JP/CN card names not available yet — falls back to English name. Add jp_name/cn_name fields to DB later.
+const LANG = {
+  th: {
+    // Header / Nav
+    logoSub: 'แพลตฟอร์มการ์ดเกม',
+    navBrowse: '&#127183; ค้นหา',
+    navCollection: '&#128188; คอลเลคชัน',
+    navAlerts: '&#128276; แจ้งเตือน',
+    navTrends: '&#128200; เทรนด์',
+    navPortfolio: '&#128176; พอร์ต',
+    searchPlaceholder: 'ค้นหาการ์ด... Pokemon, Yu-Gi-Oh, Magic, One Piece',
+    // Stats bar
+    statAllCards: 'การ์ดทั้งหมด',
+    statPriced: 'มีราคา',
+    statSets: 'เซ็ต',
+    statAlerts: 'แจ้งเตือน',
+    // Type tabs
+    typeAll: '&#127760; ทั้งหมด',
+    // Filters
+    filterAllSets: 'ทุกเซ็ต',
+    filterAllRarity: 'ทุกความหายาก',
+    sortNameAZ: 'ชื่อ A-Z',
+    sortNameZA: 'ชื่อ Z-A',
+    sortPriceHL: 'ราคา สูง-ต่ำ',
+    sortPriceLH: 'ราคา ต่ำ-สูง',
+    sortSetAZ: 'เซ็ต A-Z',
+    // Browse view
+    sectionTopCards: '&#128142; การ์ดราคาสูงสุด',
+    sectionRecentColl: '&#128337; เพิ่มล่าสุด',
+    linkViewAll: 'ดูทั้งหมด',
+    emptyTitle: 'ไม่พบการ์ด',
+    emptyDesc: 'ลองเปลี่ยนคำค้นหาหรือตัวกรอง',
+    // Collection view
+    collTitle: '&#128188; คอลเลคชันของฉัน',
+    collLblCards: 'การ์ด',
+    collLblValue: 'มูลค่ารวม',
+    collChartTitle: '&#128200; มูลค่าคอลเลคชัน',
+    collEmptyTitle: 'ยังไม่มีการ์ดในคอลเลคชัน',
+    collEmptyDesc: 'เพิ่มการ์ดจากหน้าค้นหาได้เลย!',
+    // Alerts view
+    alertsTitle: '&#128276; แจ้งเตือนราคา',
+    alertsCheckBtn: '&#8635; ตรวจสอบแจ้งเตือน',
+    alertsEmptyTitle: 'ยังไม่มีแจ้งเตือน',
+    alertsEmptyDesc: 'ตั้งแจ้งเตือนราคาจากหน้าดูรายละเอียดการ์ด',
+    // Modal
+    modalPriceHistory: '&#128200; ราคาย้อนหลัง',
+    modalBtnAddColl: 'เพิ่มเข้าคอลเลคชัน',
+    modalBtnInColl: 'อยู่ในคอลเลคชันแล้ว',
+    modalBtnSetAlert: 'ตั้งแจ้งเตือนราคา',
+    alertFormTitle: '&#128276; ตั้งแจ้งเตือนราคา',
+    alertDirBelow: 'ราคาต่ำกว่า',
+    alertDirAbove: 'ราคาสูงกว่า',
+    alertPricePlaceholder: 'ราคาเป้าหมาย ($)',
+    alertSaveBtn: '&#10003; บันทึกแจ้งเตือน',
+    // Dynamic JS strings (used in renderCard / openModal / etc.)
+    priceNA: 'ไม่มีราคา',
+    btnAddColl: '&#10133; เพิ่มเข้าคอลเลคชัน',
+    btnInColl: '&#10003; อยู่ในคอลเลคชันแล้ว',
+    titleRemove: 'ลบออก',
+    titleAdd: 'เพิ่มเข้าคอลเลคชัน',
+    toastRemoved: 'ลบออกจากคอลเลคชันแล้ว',
+    toastAdded: 'เพิ่มเข้าคอลเลคชันแล้ว',
+    toastAlertSaved: 'ตั้งแจ้งเตือนสำเร็จ',
+    toastDeleted: 'ลบแจ้งเตือนแล้ว',
+    toastError: 'เกิดข้อผิดพลาด',
+    toastNoPrice: 'กรุณาใส่ราคาเป้าหมาย',
+    alertDirBelowShort: 'ราคาต่ำกว่า',
+    alertDirAboveShort: 'ราคาสูงกว่า',
+    alertWatching: 'กำลังเฝ้าดู',
+    alertTriggered: 'ทริกเกอร์แล้ว',
+    alertClosed: 'ปิดแล้ว',
+    detailGame: 'เกม',
+    detailHP: 'HP',
+    detailATK: 'ATK',
+    detailPower: 'Power',
+    detailType: 'ประเภท',
+    detailArtist: 'ศิลปิน',
+    detailID: 'ID',
+    priceLabelMarket: 'ราคาตลาด',
+    priceLabelMid: 'ราคากลาง',
+    priceLabelLow: 'ราคาต่ำสุด',
+    priceLabelHigh: 'ราคาสูงสุด',
+    currentPrice: 'ราคาปัจจุบัน',
+    resultsUnit: 'การ์ด',
+    errorTitle: 'เกิดข้อผิดพลาด',
+    alertCheckResult: 'ตรวจสอบแล้ว',
+    alertCheckUnit: 'รายการ - ยังไม่ถึงเป้าหมาย',
+    alertTriggeredMsg: 'พบ',
+    alertTriggeredUnit: 'แจ้งเตือนที่ถึงเป้าหมาย!',
+    pagePrev: '&#8592; ก่อนหน้า',
+    pageNext: 'ถัดไป &#8594;',
+    marketPriceTitle: '&#128176; ราคาตลาด',
+    reportPriceTitle: '&#128221; รายงานราคา',
+    reportPriceBtn: '&#10003; ส่งรายงานราคา',
+    reportSuccess: 'รายงานราคาสำเร็จ!',
+    ebaySoldTitle: '&#128722; eBay ขายแล้ว',
+    communityTitle: '&#128101; รายงานจากชุมชน',
+    thaiEstimate: 'ราคาประเมินตลาดไทย',
+  },
+  en: {
+    logoSub: 'Card Game Platform',
+    navBrowse: '&#127183; Browse',
+    navCollection: '&#128188; Collection',
+    navAlerts: '&#128276; Alerts',
+    navTrends: '&#128200; Trends',
+    navPortfolio: '&#128176; Portfolio',
+    searchPlaceholder: 'Search cards... Pokemon, Yu-Gi-Oh, Magic, One Piece',
+    statAllCards: 'Total Cards',
+    statPriced: 'Priced',
+    statSets: 'Sets',
+    statAlerts: 'Alerts',
+    typeAll: '&#127760; All',
+    filterAllSets: 'All Sets',
+    filterAllRarity: 'All Rarities',
+    sortNameAZ: 'Name A-Z',
+    sortNameZA: 'Name Z-A',
+    sortPriceHL: 'Price High-Low',
+    sortPriceLH: 'Price Low-High',
+    sortSetAZ: 'Set A-Z',
+    sectionTopCards: '&#128142; Top Valued Cards',
+    sectionRecentColl: '&#128337; Recently Added',
+    linkViewAll: 'View All',
+    emptyTitle: 'No Cards Found',
+    emptyDesc: 'Try changing your search or filters',
+    collTitle: '&#128188; My Collection',
+    collLblCards: 'Cards',
+    collLblValue: 'Total Value',
+    collChartTitle: '&#128200; Collection Value',
+    collEmptyTitle: 'No Cards Yet',
+    collEmptyDesc: 'Add cards from the Browse tab!',
+    alertsTitle: '&#128276; Price Alerts',
+    alertsCheckBtn: '&#8635; Check Alerts',
+    alertsEmptyTitle: 'No Alerts Yet',
+    alertsEmptyDesc: 'Set price alerts from the card detail view',
+    modalPriceHistory: '&#128200; Price History',
+    modalBtnAddColl: 'Add to Collection',
+    modalBtnInColl: 'In Collection',
+    modalBtnSetAlert: 'Set Price Alert',
+    alertFormTitle: '&#128276; Set Price Alert',
+    alertDirBelow: 'Price below',
+    alertDirAbove: 'Price above',
+    alertPricePlaceholder: 'Target price ($)',
+    alertSaveBtn: '&#10003; Save Alert',
+    priceNA: 'No Price',
+    btnAddColl: '&#10133; Add to Collection',
+    btnInColl: '&#10003; In Collection',
+    titleRemove: 'Remove',
+    titleAdd: 'Add to Collection',
+    toastRemoved: 'Removed from collection',
+    toastAdded: 'Added to collection',
+    toastAlertSaved: 'Alert saved',
+    toastDeleted: 'Alert deleted',
+    toastError: 'An error occurred',
+    toastNoPrice: 'Please enter a target price',
+    alertDirBelowShort: 'below',
+    alertDirAboveShort: 'above',
+    alertWatching: 'Watching',
+    alertTriggered: 'Triggered',
+    alertClosed: 'Closed',
+    detailGame: 'Game',
+    detailHP: 'HP',
+    detailATK: 'ATK',
+    detailPower: 'Power',
+    detailType: 'Type',
+    detailArtist: 'Artist',
+    detailID: 'ID',
+    priceLabelMarket: 'Market',
+    priceLabelMid: 'Mid',
+    priceLabelLow: 'Low',
+    priceLabelHigh: 'High',
+    currentPrice: 'Current',
+    resultsUnit: 'cards',
+    errorTitle: 'Error',
+    alertCheckResult: 'Checked',
+    alertCheckUnit: 'alerts — none triggered',
+    alertTriggeredMsg: 'Found',
+    alertTriggeredUnit: 'triggered alert(s)!',
+    pagePrev: '&#8592; Prev',
+    pageNext: 'Next &#8594;',
+    marketPriceTitle: '&#128176; Market Prices',
+    reportPriceTitle: '&#128221; Report Price',
+    reportPriceBtn: '&#10003; Submit Price Report',
+    reportSuccess: 'Price reported!',
+    ebaySoldTitle: '&#128722; eBay Sold',
+    communityTitle: '&#128101; Community Reports',
+    thaiEstimate: 'Thai Market Estimate',
+  },
+  jp: {
+    // Japanese UI — card names still use English (no JP name DB yet)
+    logoSub: 'カードゲームプラットフォーム',
+    navBrowse: '&#127183; 検索',
+    navCollection: '&#128188; コレクション',
+    navAlerts: '&#128276; アラート',
+    navTrends: '&#128200; トレンド',
+    navPortfolio: '&#128176; ポートフォリオ',
+    searchPlaceholder: 'カードを検索... Pokemon, Yu-Gi-Oh, Magic, One Piece',
+    statAllCards: '総カード数',
+    statPriced: '価格あり',
+    statSets: 'セット',
+    statAlerts: 'アラート',
+    typeAll: '&#127760; すべて',
+    filterAllSets: 'すべてのセット',
+    filterAllRarity: 'すべてのレアリティ',
+    sortNameAZ: '名前 A-Z',
+    sortNameZA: '名前 Z-A',
+    sortPriceHL: '価格 高→低',
+    sortPriceLH: '価格 低→高',
+    sortSetAZ: 'セット A-Z',
+    sectionTopCards: '&#128142; 高値カード',
+    sectionRecentColl: '&#128337; 最近追加',
+    linkViewAll: 'すべて見る',
+    emptyTitle: 'カードが見つかりません',
+    emptyDesc: '検索条件やフィルターを変えてみてください',
+    collTitle: '&#128188; マイコレクション',
+    collLblCards: 'カード',
+    collLblValue: '合計価値',
+    collChartTitle: '&#128200; コレクション価値',
+    collEmptyTitle: 'コレクションにカードがありません',
+    collEmptyDesc: '検索タブからカードを追加してください',
+    alertsTitle: '&#128276; 価格アラート',
+    alertsCheckBtn: '&#8635; アラートを確認',
+    alertsEmptyTitle: 'アラートなし',
+    alertsEmptyDesc: 'カード詳細ページから価格アラートを設定できます',
+    modalPriceHistory: '&#128200; 価格履歴',
+    modalBtnAddColl: 'コレクションに追加',
+    modalBtnInColl: 'コレクション済み',
+    modalBtnSetAlert: '価格アラート設定',
+    alertFormTitle: '&#128276; 価格アラート設定',
+    alertDirBelow: '価格が下回る',
+    alertDirAbove: '価格が上回る',
+    alertPricePlaceholder: '目標価格 ($)',
+    alertSaveBtn: '&#10003; 保存',
+    priceNA: '価格なし',
+    btnAddColl: '&#10133; コレクションに追加',
+    btnInColl: '&#10003; コレクション済み',
+    titleRemove: '削除',
+    titleAdd: 'コレクションに追加',
+    toastRemoved: 'コレクションから削除しました',
+    toastAdded: 'コレクションに追加しました',
+    toastAlertSaved: 'アラートを保存しました',
+    toastDeleted: 'アラートを削除しました',
+    toastError: 'エラーが発生しました',
+    toastNoPrice: '目標価格を入力してください',
+    alertDirBelowShort: '下回る',
+    alertDirAboveShort: '上回る',
+    alertWatching: '監視中',
+    alertTriggered: 'トリガー済み',
+    alertClosed: '終了',
+    detailGame: 'ゲーム',
+    detailHP: 'HP',
+    detailATK: 'ATK',
+    detailPower: 'パワー',
+    detailType: 'タイプ',
+    detailArtist: 'イラストレーター',
+    detailID: 'ID',
+    priceLabelMarket: '市場価格',
+    priceLabelMid: '中間価格',
+    priceLabelLow: '最低価格',
+    priceLabelHigh: '最高価格',
+    currentPrice: '現在価格',
+    resultsUnit: '枚',
+    errorTitle: 'エラー',
+    alertCheckResult: '確認済み',
+    alertCheckUnit: '件 — 未トリガー',
+    alertTriggeredMsg: '',
+    alertTriggeredUnit: '件のアラートがトリガーされました！',
+    pagePrev: '&#8592; 前へ',
+    pageNext: '次へ &#8594;',
+    marketPriceTitle: '&#128176; 市場価格',
+    reportPriceTitle: '&#128221; 価格報告',
+    reportPriceBtn: '&#10003; 価格を報告',
+    reportSuccess: '価格報告完了！',
+    ebaySoldTitle: '&#128722; eBay 落札',
+    communityTitle: '&#128101; コミュニティ報告',
+    thaiEstimate: 'タイ市場推定価格',
+  },
+  cn: {
+    // Chinese UI — card names still use English (no CN name DB yet)
+    logoSub: '卡牌游戏平台',
+    navBrowse: '&#127183; 搜索',
+    navCollection: '&#128188; 收藏',
+    navAlerts: '&#128276; 提醒',
+    navTrends: '&#128200; 趋势',
+    navPortfolio: '&#128176; 投资组合',
+    searchPlaceholder: '搜索卡牌... Pokemon, Yu-Gi-Oh, Magic, One Piece',
+    statAllCards: '卡牌总数',
+    statPriced: '已定价',
+    statSets: '系列',
+    statAlerts: '提醒',
+    typeAll: '&#127760; 全部',
+    filterAllSets: '所有系列',
+    filterAllRarity: '所有稀有度',
+    sortNameAZ: '名称 A-Z',
+    sortNameZA: '名称 Z-A',
+    sortPriceHL: '价格 高→低',
+    sortPriceLH: '价格 低→高',
+    sortSetAZ: '系列 A-Z',
+    sectionTopCards: '&#128142; 高价卡牌',
+    sectionRecentColl: '&#128337; 最近添加',
+    linkViewAll: '查看全部',
+    emptyTitle: '未找到卡牌',
+    emptyDesc: '请尝试更改搜索或筛选条件',
+    collTitle: '&#128188; 我的收藏',
+    collLblCards: '张卡牌',
+    collLblValue: '总价值',
+    collChartTitle: '&#128200; 收藏价值',
+    collEmptyTitle: '收藏为空',
+    collEmptyDesc: '从浏览页面添加卡牌！',
+    alertsTitle: '&#128276; 价格提醒',
+    alertsCheckBtn: '&#8635; 检查提醒',
+    alertsEmptyTitle: '暂无提醒',
+    alertsEmptyDesc: '在卡牌详情页设置价格提醒',
+    modalPriceHistory: '&#128200; 历史价格',
+    modalBtnAddColl: '加入收藏',
+    modalBtnInColl: '已在收藏中',
+    modalBtnSetAlert: '设置价格提醒',
+    alertFormTitle: '&#128276; 设置价格提醒',
+    alertDirBelow: '价格低于',
+    alertDirAbove: '价格高于',
+    alertPricePlaceholder: '目标价格 ($)',
+    alertSaveBtn: '&#10003; 保存提醒',
+    priceNA: '暂无价格',
+    btnAddColl: '&#10133; 加入收藏',
+    btnInColl: '&#10003; 已在收藏中',
+    titleRemove: '移除',
+    titleAdd: '加入收藏',
+    toastRemoved: '已从收藏中移除',
+    toastAdded: '已加入收藏',
+    toastAlertSaved: '提醒已保存',
+    toastDeleted: '提醒已删除',
+    toastError: '发生错误',
+    toastNoPrice: '请输入目标价格',
+    alertDirBelowShort: '低于',
+    alertDirAboveShort: '高于',
+    alertWatching: '监控中',
+    alertTriggered: '已触发',
+    alertClosed: '已关闭',
+    detailGame: '游戏',
+    detailHP: 'HP',
+    detailATK: 'ATK',
+    detailPower: '力量',
+    detailType: '类型',
+    detailArtist: '画师',
+    detailID: 'ID',
+    priceLabelMarket: '市场价',
+    priceLabelMid: '中间价',
+    priceLabelLow: '最低价',
+    priceLabelHigh: '最高价',
+    currentPrice: '当前价格',
+    resultsUnit: '张',
+    errorTitle: '错误',
+    alertCheckResult: '已检查',
+    alertCheckUnit: '条提醒 — 均未触发',
+    alertTriggeredMsg: '发现',
+    alertTriggeredUnit: '条提醒已触发！',
+    pagePrev: '&#8592; 上一页',
+    pageNext: '下一页 &#8594;',
+    marketPriceTitle: '&#128176; 市场价格',
+    reportPriceTitle: '&#128221; 报告价格',
+    reportPriceBtn: '&#10003; 提交价格报告',
+    reportSuccess: '价格报告成功！',
+    ebaySoldTitle: '&#128722; eBay 已售',
+    communityTitle: '&#128101; 社区报告',
+    thaiEstimate: '泰国市场估价',
+  },
+};
+
+let currentLang = 'th';
+
+function setLang(lang) {
+  if (!LANG[lang]) lang = 'th';
+  currentLang = lang;
+
+  // Update active button
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('lang-' + lang);
+  if (btn) btn.classList.add('active');
+
+  // Set html lang attribute
+  const langMap = { th: 'th', en: 'en', jp: 'ja', cn: 'zh' };
+  document.documentElement.lang = langMap[lang] || 'en';
+
+  const t = LANG[lang];
+
+  // Update all data-i18n elements (innerHTML)
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+
+  // Update all data-i18n-placeholder elements
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (t[key] !== undefined) el.placeholder = t[key];
+  });
+
+  // Save preference
+  try { localStorage.setItem('cardvault-lang', lang); } catch(e) {}
+
+  // Re-render dynamic content so JS-generated strings also update
+  if (currentView === 'browse') {
+    loadCards();
+    loadTopCards();
+    loadRecentCollection();
+  } else if (currentView === 'collection') {
+    loadCollection();
+  } else if (currentView === 'alerts') {
+    loadAlerts();
+  } else if (currentView === 'trends') {
+    loadMarketTrends();
+  } else if (currentView === 'portfolio') {
+    loadPortfolioView();
+  }
+}
+
+// Helper: get translation string (falls back to 'th')
+function t(key) {
+  const map = LANG[currentLang] || LANG.th;
+  return map[key] !== undefined ? map[key] : (LANG.th[key] || key);
+}
+
+// Restore saved language on load
+try {
+  const saved = localStorage.getItem('cardvault-lang');
+  if (saved && LANG[saved] && saved !== 'th') {
+    // Run after DOM fully ready (defer to after init)
+    document.addEventListener('DOMContentLoaded', () => setLang(saved));
+  }
+} catch(e) {}
+
+// ===== MARKET PRICE COMPARISON =====
+
+async function loadMarketPrices(cardId) {
+  const section = document.getElementById('marketPriceSection');
+  const grid = document.getElementById('priceCompareGrid');
+  const verdictEl = document.getElementById('priceVerdict');
+  const ebaySoldSection = document.getElementById('ebaySoldSection');
+  const communitySection = document.getElementById('communityReportsSection');
+
+  // Reset
+  section.style.display = 'block';
+  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:12px;color:var(--text-secondary)"><span class="loading-spinner-sm"></span> กำลังโหลดราคาตลาด...</div>';
+  verdictEl.style.display = 'none';
+  ebaySoldSection.style.display = 'none';
+  communitySection.style.display = 'none';
+
+  try {
+    // Fetch all price data in parallel
+    const [compResp, ebayResp, commResp] = await Promise.all([
+      fetch(api(`/api/cards/${cardId}/price-comparison`)),
+      fetch(api(`/api/cards/${cardId}/ebay-prices`)),
+      fetch(api(`/api/cards/${cardId}/community-prices`)),
+    ]);
+
+    const comp = await compResp.json();
+    const ebay = await ebayResp.json();
+    const comm = await commResp.json();
+
+    // Price comparison grid
+    let gridHtml = '';
+    const fmtP = (usd, thb) => {
+      if (!usd && !thb) return '-';
+      if (useTHB) return thb ? `฿${Math.round(thb).toLocaleString()}` : '-';
+      return usd ? `$${Number(usd).toFixed(2)}` : '-';
+    };
+
+    gridHtml += `<div class="price-compare-item">
+      <div class="pc-source">TCGPlayer</div>
+      <div class="pc-price gradient-text">${fmtP(comp.tcgplayer?.usd, comp.tcgplayer?.thb)}</div>
+    </div>`;
+    gridHtml += `<div class="price-compare-item">
+      <div class="pc-source">eBay เฉลี่ย (${ebay.count || 0} รายการ)</div>
+      <div class="pc-price" style="color:var(--pink)">${fmtP(comp.ebay?.usd, comp.ebay?.thb)}</div>
+    </div>`;
+    gridHtml += `<div class="price-compare-item">
+      <div class="pc-source">ชุมชน (${comm.count || 0} รายงาน)</div>
+      <div class="pc-price" style="color:#D97706">${fmtP(comm.average_usd, comm.average_thb)}</div>
+    </div>`;
+    gridHtml += `<div class="price-compare-item thai-est">
+      <div class="pc-source">ราคาประเมินตลาดไทย (x${comp.thai_estimate?.markup || '1.2'})</div>
+      <div class="pc-price" style="color:var(--tiffany)">${fmtP(comp.thai_estimate?.usd, comp.thai_estimate?.thb)}</div>
+    </div>`;
+    grid.innerHTML = gridHtml;
+
+    // Price verdict
+    if (comp.verdict) {
+      verdictEl.style.display = 'block';
+      const verdictClass = (comp.verdict.includes('ถูก') ? 'cheap' : comp.verdict.includes('แพง') ? 'expensive' : 'fair');
+      verdictEl.className = `price-verdict ${verdictClass}`;
+      verdictEl.textContent = comp.verdict;
+    }
+
+    // Draw bar chart
+    drawCompareBarChart(comp, ebay, comm);
+
+    // eBay sold listings
+    if (ebay.results && ebay.results.length > 0) {
+      ebaySoldSection.style.display = 'block';
+      let ebayHtml = '';
+      ebay.results.forEach(item => {
+        const pFmt = useTHB ? `฿${Math.round(item.price_usd * currentTHBRate).toLocaleString()}` : `$${item.price_usd.toFixed(2)}`;
+        ebayHtml += `<div class="ebay-sold-item">
+          <span class="ebay-title" title="${item.title}">${item.title}</span>
+          <span class="ebay-price">${pFmt}</span>
+          ${item.sold_date ? `<span class="ebay-date">${item.sold_date}</span>` : ''}
+        </div>`;
+      });
+      document.getElementById('ebaySoldList').innerHTML = ebayHtml;
+    }
+
+    // Community reports
+    if (comm.reports && comm.reports.length > 0) {
+      communitySection.style.display = 'block';
+      let commHtml = '';
+      comm.reports.slice(0, 10).forEach(r => {
+        const pFmt = useTHB
+          ? (r.price_thb ? `฿${Math.round(r.price_thb).toLocaleString()}` : '-')
+          : (r.price_usd ? `$${Number(r.price_usd).toFixed(2)}` : '-');
+        const platformNames = { fb_group: 'FB Group', shop: 'ร้านค้า', online: 'ออนไลน์', lazada: 'Lazada', shopee: 'Shopee', other: 'อื่นๆ' };
+        const platName = platformNames[r.platform] || r.platform || '';
+        commHtml += `<div class="community-report-item">
+          <span class="cr-source">${platName} ${r.source ? '- ' + r.source : ''}</span>
+          <span class="cr-price">${pFmt}</span>
+          <span class="cr-reporter">${r.reporter_name || ''}</span>
+        </div>`;
+      });
+      document.getElementById('communityReportsList').innerHTML = commHtml;
+    }
+
+  } catch (e) {
+    console.error('Market prices error:', e);
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:8px;color:var(--gray)">ไม่สามารถโหลดราคาตลาดได้</div>';
+  }
+}
+
+function drawCompareBarChart(comp, ebay, comm) {
+  const canvas = document.getElementById('compareBarChart');
+  if (!canvas) return;
+
+  const bars = [];
+  const addBar = (label, usd, thb, color) => {
+    const val = useTHB ? (thb || 0) : (usd || 0);
+    if (val > 0) bars.push({ label, value: val, color });
+  };
+
+  addBar('TCGPlayer', comp.tcgplayer?.usd, comp.tcgplayer?.thb, '#FF5BA3');
+  addBar('eBay', comp.ebay?.usd, comp.ebay?.thb, '#F97316');
+  addBar('ชุมชน', comp.community?.usd, comp.community?.thb, '#FBBF24');
+  addBar('ประเมินไทย', comp.thai_estimate?.usd, comp.thai_estimate?.thb, '#0ABAB5');
+
+  if (bars.length === 0) {
+    canvas.style.display = 'none';
+    return;
+  }
+
+  canvas.style.display = 'block';
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+
+  const maxVal = Math.max(...bars.map(b => b.value)) * 1.15;
+  const barW = Math.min(50, (w - 40) / bars.length - 12);
+  const gap = (w - 20 - barW * bars.length) / (bars.length + 1);
+  const chartBottom = h - 22;
+  const chartTop = 10;
+  const chartH = chartBottom - chartTop;
+
+  ctx.clearRect(0, 0, w, h);
+
+  bars.forEach((bar, i) => {
+    const x = 10 + gap * (i + 1) + barW * i;
+    const barH = (bar.value / maxVal) * chartH;
+    const y = chartBottom - barH;
+
+    // Bar with rounded top
+    ctx.fillStyle = bar.color;
+    ctx.beginPath();
+    const radius = 6;
+    ctx.moveTo(x, chartBottom);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.lineTo(x + barW - radius, y);
+    ctx.quadraticCurveTo(x + barW, y, x + barW, y + radius);
+    ctx.lineTo(x + barW, chartBottom);
+    ctx.closePath();
+    ctx.fill();
+
+    // Value label
+    const sym = useTHB ? '฿' : '$';
+    const valTxt = useTHB ? `${sym}${Math.round(bar.value).toLocaleString()}` : `${sym}${bar.value.toFixed(2)}`;
+    ctx.fillStyle = 'rgba(26,26,46,0.7)';
+    ctx.font = '600 9px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(valTxt, x + barW / 2, y - 4);
+
+    // Label
+    ctx.fillStyle = 'rgba(26,26,46,0.45)';
+    ctx.font = '9px Inter, sans-serif';
+    ctx.fillText(bar.label, x + barW / 2, h - 4);
+  });
+}
+
+async function submitPriceReport() {
+  if (!currentModalCard) return;
+
+  const priceInput = parseFloat(document.getElementById('reportPrice').value);
+  const platform = document.getElementById('reportPlatform').value;
+  const source = document.getElementById('reportSource').value.trim();
+  const name = document.getElementById('reportName').value.trim();
+
+  if (!priceInput || priceInput <= 0) {
+    showToast('กรุณาใส่ราคา', 'error');
+    return;
+  }
+
+  try {
+    const resp = await fetch(api(`/api/cards/${currentModalCard.id}/report-price`), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        price_thb: priceInput,
+        source: source,
+        reporter_name: name || 'ไม่ระบุ',
+        platform: platform,
+      }),
+    });
+    const data = await resp.json();
+    showToast('รายงานราคาสำเร็จ!');
+
+    // Clear form
+    document.getElementById('reportPrice').value = '';
+    document.getElementById('reportSource').value = '';
+    document.getElementById('reportName').value = '';
+
+    // Refresh market prices
+    loadMarketPrices(currentModalCard.id);
+  } catch (e) {
+    showToast('เกิดข้อผิดพลาด', 'error');
+  }
+}
+
+// ===== MARKET TRENDS =====
+const TREND_COLORS = [
+  '#FF5BA3', '#0ABAB5', '#8B5CF6', '#F97316', '#FBBF24',
+  '#10B981', '#EF4444', '#3B82F6', '#EC4899', '#6366F1'
+];
+
+async function loadMarketTrends() {
+  const cardsList = document.getElementById('trendCardsList');
+  const categories = document.getElementById('trendCategories');
+  const empty = document.getElementById('trendsEmpty');
+
+  cardsList.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-secondary)"><span class="loading-spinner-sm"></span> Loading market trends...</div>';
+  categories.innerHTML = '';
+
+  try {
+    const [trendsResp, moversResp, overviewResp] = await Promise.all([
+      fetch(api('/api/market/trends')),
+      fetch(api('/api/market/movers?limit=15')),
+      fetch(api('/api/market/overview')),
+    ]);
+
+    const trends = await trendsResp.json();
+    const movers = await moversResp.json();
+    const overview = await overviewResp.json();
+
+    if ((!trends.cards || trends.cards.length === 0) && (!movers.movers || movers.movers.length === 0)) {
+      cardsList.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    // Draw trends chart (top 10 cards price history)
+    const canvas = document.getElementById('trendsChart');
+    if (trends.cards && trends.cards.length > 0) {
+      drawTrendsChart(canvas, trends.cards);
+    }
+
+    // Market overview section
+    let overviewHtml = '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:20px;">';
+
+    // Price distribution chart
+    if (overview.price_distribution && overview.price_distribution.length > 0) {
+      overviewHtml += `
+        <div style="grid-column:1/-1; background:var(--bg-card); border-radius:16px; padding:20px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
+          <h3 style="margin-bottom:12px; font-size:1rem; color:var(--navy);">&#128202; Price Distribution</h3>
+          <div style="display:flex; gap:8px; align-items:end; height:120px; padding-top:8px;">
+            ${overview.price_distribution.map((b, i) => {
+              const maxCount = Math.max(...overview.price_distribution.map(x => x.count));
+              const pct = (b.count / maxCount) * 100;
+              return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:4px;">
+                <span style="font-size:0.7rem; color:var(--text-secondary);">${b.count.toLocaleString()}</span>
+                <div style="width:100%; height:${Math.max(pct, 4)}%; background:${TREND_COLORS[i % TREND_COLORS.length]}; border-radius:6px 6px 0 0; min-height:4px;"></div>
+                <span style="font-size:0.65rem; color:var(--gray); white-space:nowrap;">${b.bucket}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    // Per-type stats
+    if (overview.by_type) {
+      overview.by_type.forEach(ts => {
+        const avgP = useTHB ? `฿${Math.round(ts.avg_price_thb || 0).toLocaleString()}` : `$${(ts.avg_price || 0).toFixed(2)}`;
+        const totalV = useTHB ? `฿${Math.round(ts.total_value_thb || 0).toLocaleString()}` : `$${Math.round(ts.total_value || 0).toLocaleString()}`;
+        overviewHtml += `
+          <div style="background:var(--bg-card); border-radius:12px; padding:16px; border:1px solid var(--border);">
+            <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.05em;">${ts.card_type || 'unknown'}</div>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--navy); margin:4px 0;">${ts.priced.toLocaleString()}</div>
+            <div style="font-size:0.75rem; color:var(--gray);">avg ${avgP} | total ${totalV}</div>
+          </div>`;
+      });
+    }
+    overviewHtml += '</div>';
+    categories.innerHTML = overviewHtml;
+
+    // Significant movers section
+    let html = '';
+    if (movers.movers && movers.movers.length > 0) {
+      html += `<div style="grid-column:1/-1; margin-bottom:8px;"><h3 style="font-size:1rem; color:var(--navy);">&#128293; Significant Movers (>${movers.threshold_pct}%)</h3></div>`;
+      movers.movers.forEach(m => {
+        const arrow = m.change_pct > 0 ? '&#128200;' : '&#128201;';
+        const color = m.change_pct > 0 ? 'var(--green)' : 'var(--red)';
+        const oldP = useTHB ? `฿${Math.round(m.old_price_thb || 0).toLocaleString()}` : `$${(m.old_price || 0).toFixed(2)}`;
+        const curP = useTHB ? `฿${Math.round(m.current_price_thb || 0).toLocaleString()}` : `$${(m.current_price || 0).toFixed(2)}`;
+        html += `
+          <div class="poke-card" onclick="openModal('${m.card_id}')" style="cursor:pointer;">
+            <img class="poke-card-img" src="${m.image_small || ''}" alt="${m.name}" loading="lazy"
+                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 245 342%22><rect fill=%22%23f8f8fc%22 width=%22245%22 height=%22342%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>No Img</text></svg>';this.onerror=null">
+            <div class="poke-card-body">
+              <div class="poke-card-name">${m.name}</div>
+              <div style="font-size:0.75rem; color:var(--text-secondary);">${m.card_type} | ${m.rarity || ''}</div>
+              <div style="margin-top:6px;">
+                <span style="color:var(--gray); font-size:0.8rem;">${oldP}</span>
+                <span style="color:var(--gray);"> &#8594; </span>
+                <span style="font-weight:700; font-size:0.95rem; color:var(--navy);">${curP}</span>
+              </div>
+              <div style="font-size:0.85rem; font-weight:700; color:${color}; margin-top:2px;">
+                ${arrow} ${m.change_pct > 0 ? '+' : ''}${m.change_pct.toFixed(1)}%
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    // Top valued cards from trends
+    if (trends.cards && trends.cards.length > 0) {
+      html += `<div style="grid-column:1/-1; margin-top:16px; margin-bottom:8px;"><h3 style="font-size:1rem; color:var(--navy);">&#128142; Top Valued Cards</h3></div>`;
+      trends.cards.forEach(c => {
+        const curP = useTHB ? `฿${Math.round(c.current_price_thb || 0).toLocaleString()}` : `$${(c.current_price || 0).toFixed(2)}`;
+        const color = c.change_7d_pct >= 0 ? 'var(--green)' : 'var(--red)';
+        const arrow = c.change_7d_pct >= 0 ? '&#128200;' : '&#128201;';
+        html += `
+          <div class="poke-card" onclick="openModal('${c.card_id}')" style="cursor:pointer;">
+            <img class="poke-card-img" src="${c.image_small || ''}" alt="${c.name}" loading="lazy"
+                 onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 245 342%22><rect fill=%22%23f8f8fc%22 width=%22245%22 height=%22342%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2216%22>No Img</text></svg>';this.onerror=null">
+            <div class="poke-card-body">
+              <div class="poke-card-name">${c.name}</div>
+              <div style="font-size:0.75rem; color:var(--text-secondary);">${c.card_type} | ${c.rarity || ''}</div>
+              <div style="margin-top:6px; font-weight:700; font-size:1.05rem;" class="gradient-text">${curP}</div>
+              <div style="font-size:0.8rem; font-weight:600; color:${color};">
+                ${arrow} 7d: ${c.change_7d_pct >= 0 ? '+' : ''}${c.change_7d_pct.toFixed(1)}%
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    cardsList.innerHTML = html || '<div style="text-align:center;padding:20px;color:var(--gray)">No data available</div>';
+
+  } catch (e) {
+    console.error('Market trends error:', e);
+    cardsList.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--red)">Failed to load market trends</div>';
+  }
+}
+
+function drawTrendsChart(canvas, cards) {
+  if (!canvas || !cards || cards.length === 0) return;
+
+  // Find cards that have price history
+  const cardsWithHistory = cards.filter(c => c.price_history && c.price_history.length >= 2);
+  if (cardsWithHistory.length === 0) return;
+
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+
+  const padding = { top: 20, right: 20, bottom: 30, left: 60 };
+  const chartW = w - padding.left - padding.right;
+  const chartH = h - padding.top - padding.bottom;
+
+  // Collect all dates and find value range
+  let allDates = new Set();
+  let allValues = [];
+  cardsWithHistory.forEach(c => {
+    c.price_history.forEach(p => {
+      allDates.add(p.date);
+      allValues.push(p.price);
+    });
+  });
+  allDates = [...allDates].sort();
+  const minVal = Math.min(...allValues) * 0.9;
+  const maxVal = Math.max(...allValues) * 1.1;
+  const range = maxVal - minVal || 1;
+
+  // Clear
+  ctx.clearRect(0, 0, w, h);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padding.top + (chartH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(w - padding.right, y);
+    ctx.stroke();
+
+    const val = maxVal - (range / 4) * i;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.font = '10px Inter, sans-serif';
+    ctx.textAlign = 'right';
+    const sym = useTHB ? '฿' : '$';
+    const fmtVal = useTHB ? Math.round(val * currentTHBRate).toLocaleString() : val.toFixed(val > 100 ? 0 : 2);
+    ctx.fillText(sym + fmtVal, padding.left - 6, y + 3);
+  }
+
+  // Date labels
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.font = '9px Inter, sans-serif';
+  ctx.textAlign = 'center';
+  if (allDates.length > 0) {
+    ctx.fillText(allDates[0].slice(5), padding.left, h - 4);
+    if (allDates.length > 1) ctx.fillText(allDates[allDates.length - 1].slice(5), w - padding.right, h - 4);
+    if (allDates.length > 4) {
+      const mid = Math.floor(allDates.length / 2);
+      ctx.fillText(allDates[mid].slice(5), padding.left + chartW / 2, h - 4);
+    }
+  }
+
+  // Draw lines for each card
+  cardsWithHistory.forEach((card, ci) => {
+    const color = TREND_COLORS[ci % TREND_COLORS.length];
+    const history = card.price_history;
+    if (history.length < 2) return;
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+
+    history.forEach((p, i) => {
+      const dateIdx = allDates.indexOf(p.date);
+      const x = padding.left + (dateIdx / Math.max(allDates.length - 1, 1)) * chartW;
+      const y = padding.top + (1 - (p.price - minVal) / range) * chartH;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Label on last point
+    const lastP = history[history.length - 1];
+    const lastX = padding.left + (allDates.indexOf(lastP.date) / Math.max(allDates.length - 1, 1)) * chartW;
+    const lastY = padding.top + (1 - (lastP.price - minVal) / range) * chartH;
+
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Card name label
+    ctx.fillStyle = color;
+    ctx.font = '600 8px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    const labelY = lastY - 8;
+    ctx.fillText(card.name.slice(0, 15), lastX + 5, labelY);
+  });
+}
+
+
+// ===== PORTFOLIO VIEW =====
+function showAddPortfolioForm() {
+  const form = document.getElementById('addPortfolioForm');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function addToPortfolio() {
+  const cardName = document.getElementById('pfCardName').value.trim();
+  const quantity = parseInt(document.getElementById('pfQuantity').value) || 1;
+  const purchasePrice = parseFloat(document.getElementById('pfPurchasePrice').value);
+  const condition = document.getElementById('pfCondition').value;
+
+  if (!cardName) {
+    showToast('กรุณาใส่ชื่อการ์ด', 'error');
+    return;
+  }
+  if (!purchasePrice || purchasePrice <= 0) {
+    showToast('กรุณาใส่ราคาซื้อ', 'error');
+    return;
+  }
+
+  try {
+    const resp = await fetch(api('/api/portfolio'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        card_name: cardName,
+        quantity: quantity,
+        purchase_price: purchasePrice,
+        condition: condition,
+      }),
+    });
+    const data = await resp.json();
+    showToast('เพิ่มเข้าพอร์ตแล้ว');
+
+    // Clear form
+    document.getElementById('pfCardName').value = '';
+    document.getElementById('pfQuantity').value = '1';
+    document.getElementById('pfPurchasePrice').value = '';
+    document.getElementById('addPortfolioForm').style.display = 'none';
+
+    // Refresh view
+    loadPortfolioView();
+  } catch (e) {
+    showToast('เกิดข้อผิดพลาด', 'error');
+  }
+}
+
+async function deletePortfolioItem(itemId) {
+  try {
+    await fetch(api(`/api/portfolio/${itemId}`), { method: 'DELETE' });
+    showToast('ลบออกจากพอร์ตแล้ว');
+    loadPortfolioView();
+  } catch (e) {
+    showToast('เกิดข้อผิดพลาด', 'error');
+  }
+}
+
+async function loadPortfolioView() {
+  const summary = document.getElementById('portfolioSummary');
+  const items = document.getElementById('portfolioItems');
+  const empty = document.getElementById('portfolioEmpty');
+
+  items.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-secondary)"><span class="loading-spinner-sm"></span> Loading portfolio...</div>';
+
+  try {
+    const [portfolioResp, summaryResp, historyResp] = await Promise.all([
+      fetch(api('/api/portfolio')),
+      fetch(api('/api/portfolio/summary')),
+      fetch(api('/api/portfolio/history')),
+    ]);
+
+    const portfolio = await portfolioResp.json();
+    const sum = await summaryResp.json();
+    const history = await historyResp.json();
+
+    // Summary cards
+    const fmtMoney = (usd, thb) => useTHB ? `฿${Math.round(thb || 0).toLocaleString()}` : `$${(usd || 0).toFixed(2)}`;
+    const plColor = sum.profit_loss_usd >= 0 ? 'var(--green)' : 'var(--red)';
+    const plArrow = sum.profit_loss_usd >= 0 ? '&#128200;' : '&#128201;';
+
+    summary.innerHTML = `
+      <div style="background:var(--bg-card); border-radius:12px; padding:16px; border:1px solid var(--border);">
+        <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase;">Total Value</div>
+        <div style="font-size:1.6rem; font-weight:800;" class="gradient-text">${fmtMoney(sum.total_value_usd, sum.total_value_thb)}</div>
+      </div>
+      <div style="background:var(--bg-card); border-radius:12px; padding:16px; border:1px solid var(--border);">
+        <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase;">Total Cost</div>
+        <div style="font-size:1.6rem; font-weight:800; color:var(--navy);">${fmtMoney(sum.total_cost_usd, sum.total_cost_thb)}</div>
+      </div>
+      <div style="background:var(--bg-card); border-radius:12px; padding:16px; border:1px solid var(--border);">
+        <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase;">${plArrow} P/L</div>
+        <div style="font-size:1.6rem; font-weight:800; color:${plColor};">${fmtMoney(sum.profit_loss_usd, sum.profit_loss_thb)} (${sum.profit_pct >= 0 ? '+' : ''}${sum.profit_pct}%)</div>
+      </div>
+      <div style="background:var(--bg-card); border-radius:12px; padding:16px; border:1px solid var(--border);">
+        <div style="font-size:0.75rem; color:var(--text-secondary); text-transform:uppercase;">Cards</div>
+        <div style="font-size:1.6rem; font-weight:800; color:var(--navy);">${sum.total_cards} <span style="font-size:0.8rem; font-weight:500; color:var(--gray);">(${sum.unique_cards} unique)</span></div>
+      </div>
+    `;
+
+    // Portfolio history chart
+    if (history.length >= 1) {
+      summary.innerHTML += `
+        <div style="grid-column:1/-1; background:var(--bg-card); border-radius:16px; padding:20px; border:1px solid var(--border); box-shadow:var(--shadow-sm);">
+          <h3 style="margin-bottom:12px; font-size:1rem; color:var(--navy);">&#128200; Portfolio Value Over Time</h3>
+          <canvas id="portfolioTrendChart" style="width:100%; height:200px;"></canvas>
+        </div>
+      `;
+      // Draw after DOM update
+      requestAnimationFrame(() => {
+        const pCanvas = document.getElementById('portfolioTrendChart');
+        if (pCanvas) {
+          const chartData = history.map(h => ({
+            label: h.date.slice(5),
+            value: useTHB ? (h.total_value_thb || h.total_value * currentTHBRate) : h.total_value,
+          }));
+          if (chartData.length === 1) chartData.unshift({ label: 'start', value: 0 });
+          drawLineChart(pCanvas, chartData, { color: '#8B5CF6', colorEnd: '#FF5BA3' });
+        }
+      });
+    }
+
+    // Portfolio items
+    if (portfolio.items.length === 0) {
+      items.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    items.innerHTML = portfolio.items.map(item => {
+      const curP = useTHB
+        ? (item.current_price_thb ? `฿${Math.round(item.current_price_thb).toLocaleString()}` : '-')
+        : (item.current_price ? `$${item.current_price.toFixed(2)}` : '-');
+      const buyP = useTHB
+        ? (item.purchase_price_thb ? `฿${Math.round(item.purchase_price_thb).toLocaleString()}` : '-')
+        : (item.purchase_price ? `$${item.purchase_price.toFixed(2)}` : '-');
+      const plVal = useTHB
+        ? (item.profit_loss_thb != null ? `฿${Math.round(item.profit_loss_thb).toLocaleString()}` : '-')
+        : (item.profit_loss != null ? `$${item.profit_loss.toFixed(2)}` : '-');
+      const plColor = (item.profit_loss || 0) >= 0 ? 'var(--green)' : 'var(--red)';
+      const plSign = (item.profit_loss || 0) >= 0 ? '+' : '';
+
+      return `
+        <div style="background:var(--bg-card); border-radius:14px; padding:16px; border:1px solid var(--border); display:flex; gap:12px; align-items:center; box-shadow:var(--shadow-sm); cursor:pointer;" onclick="${item.card_id ? `openModal('${item.card_id}')` : ''}">
+          <img src="${item.image_small || ''}" alt="${item.card_name}" style="width:60px; height:84px; object-fit:contain; border-radius:8px;"
+               onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 84%22><rect fill=%22%23f8f8fc%22 width=%2260%22 height=%2284%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23aaa%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2210%22>?</text></svg>';this.onerror=null">
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.9rem; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.card_name}</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);">x${item.quantity} | ${item.condition} | ${item.card_type || ''}</div>
+            <div style="display:flex; gap:12px; margin-top:6px; flex-wrap:wrap;">
+              <div><span style="font-size:0.7rem; color:var(--gray);">Buy</span><br><span style="font-weight:600; font-size:0.85rem;">${buyP}</span></div>
+              <div><span style="font-size:0.7rem; color:var(--gray);">Now</span><br><span style="font-weight:600; font-size:0.85rem;">${curP}</span></div>
+              <div><span style="font-size:0.7rem; color:var(--gray);">P/L</span><br><span style="font-weight:700; font-size:0.85rem; color:${plColor};">${plSign}${plVal} (${plSign}${item.profit_pct}%)</span></div>
+            </div>
+          </div>
+          <button onclick="event.stopPropagation(); deletePortfolioItem('${item.id}')" style="background:none; border:none; cursor:pointer; color:var(--gray); font-size:1.2rem; padding:4px;" title="Remove">&times;</button>
+        </div>
+      `;
+    }).join('');
+
+  } catch (e) {
+    console.error('Portfolio view error:', e);
+    items.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--red)">Failed to load portfolio</div>';
+  }
+}
+
+
+// ===== INIT =====
+async function init() {
+  updateCurrencyToggleUI();
+  await loadExchangeRate();
+  updateAlertPricePlaceholder();
+  await loadCollection(); // Load collection IDs first
+  await Promise.all([loadFilters(), loadStats(), loadTopCards(), loadRecentCollection()]);
+  loadCards();
+  // Apply saved language after initial render
+  try {
+    const saved = localStorage.getItem('cardvault-lang');
+    if (saved && LANG[saved] && saved !== 'th') setLang(saved);
+  } catch(e) {}
+}
+
+init();
+
+// Auto-check alerts every 30 minutes
+setInterval(() => fetch(api('/api/alerts/check'), { method: 'POST' }), 30 * 60 * 1000);
+</script>
+</body>
+</html>
